@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授業資料：ネットワークのしくみ</title>
+<style>
+  :root {
+    --main: #1f4e79; --accent: #e67e22; --sub: #2e8b57; --pk2: #8e44ad;
+    --bg: #f5f7fa; --line: #d0d7e2; --text: #222;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.8;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 60px; }
+  header.top {
+    background: var(--main); color: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+  }
+  header.top h1 { margin: 0 0 6px; font-size: 1.9rem; }
+  header.top p { margin: 0; opacity: .9; }
+  .goal { background: #fff; border-left: 6px solid var(--accent); border-radius: 8px; padding: 12px 18px; margin-bottom: 24px; }
+  .goal h3 { margin: 0 0 4px; color: var(--accent); }
+  .goal ul { margin: 0; padding-left: 1.3em; }
+  section {
+    background: #fff; border-radius: 14px; padding: 20px 26px; margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); page-break-inside: avoid;
+  }
+  section h2 {
+    margin: 0 0 12px; font-size: 1.35rem; color: var(--main);
+    border-bottom: 3px solid var(--main); padding-bottom: 4px;
+  }
+  section h2 .num {
+    display: inline-block; background: var(--main); color: #fff; border-radius: 50%;
+    width: 1.6em; height: 1.6em; line-height: 1.6em; text-align: center; margin-right: .4em; font-size: .9em;
+  }
+  h3 { color: var(--main); margin: 18px 0 6px; font-size: 1.08rem; }
+  .key {
+    background: linear-gradient(transparent 55%, #ffe08a 55%); font-weight: bold; padding: 0 2px;
+  }
+  .fig { margin: 12px 0; text-align: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  .fig figcaption { font-size: .85rem; color: #666; }
+  svg text { font-family: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f8; color: var(--main); }
+  .point {
+    background: #eef7f1; border: 2px solid var(--sub); border-radius: 10px; padding: 10px 16px; margin: 12px 0;
+  }
+  .point::before { content: "ポイント"; display: block; font-weight: bold; color: var(--sub); }
+  .tip {
+    background: #fff8ec; border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 14px; margin: 12px 0; font-size: .93rem;
+  }
+  .tip::before { content: "💡 豆知識 "; font-weight: bold; color: var(--accent); }
+  .teacher {
+    background: #f1f1f1; border-radius: 8px; padding: 6px 12px; font-size: .85rem; color: #555; margin-top: 10px;
+  }
+  .teacher::before { content: "先生メモ："; font-weight: bold; }
+  .formula {
+    text-align: center; font-size: 1.15rem; font-weight: bold; background: #eaf1f8; border-radius: 10px;
+    padding: 12px; margin: 12px 0;
+  }
+  pre {
+    background: #1e1e1e; color: #e6e6e6; border-radius: 8px; padding: 12px 16px; overflow-x: auto;
+    font-family: "Consolas", "Menlo", monospace; font-size: .88rem; line-height: 1.5;
+  }
+  pre .cmd { color: #7fd1ff; }
+  pre .hl { color: #ffd479; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+  .steps div { background: #eaf1f8; border-radius: 10px; padding: 10px 12px; font-size: .93rem; }
+  .steps b { display: block; color: var(--main); }
+  .flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .flow .box { border: 2px solid var(--main); border-radius: 8px; padding: 6px 12px; background: #fff; text-align: center; }
+  .flow .box.ng { border-color: #c0392b; color: #c0392b; font-weight: bold; }
+  .flow .arrow { font-size: 1.4rem; color: #888; }
+  .glossary { columns: 2; column-gap: 28px; font-size: .93rem; }
+  .glossary div { break-inside: avoid; margin-bottom: 6px; }
+  .glossary b { color: var(--main); }
+  @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } .glossary { columns: 1; } }
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    section { box-shadow: none; border: 1px solid var(--line); }
+    header.top { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .teacher { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>ネットワークのしくみ</h1>
+  <p>インターネットはどうやって動いているの？ ― パケット・プロトコル・LAN・無線LAN</p>
+</header>
+
+<div class="goal">
+  <h3>今日のめあて</h3>
+  <ul>
+    <li>データが「パケット」に分けられて届くしくみを説明できる</li>
+    <li>プロトコル・LAN・WAN・ISP など大切な言葉を覚える</li>
+    <li>通信にかかる時間を計算したり、コマンドで実際にネットワークを調べたりできる</li>
+  </ul>
+</div>
+
+<!-- 1 -->
+<section>
+  <h2><span class="num">1</span>ネットワークってなに？</h2>
+  <p>
+    インターネットは、世界中のコンピューターを<b>網（あみ）の目</b>のようにつないだ情報網です。<br>
+    コンピューター同士をつないで情報をやりとりできるようにしたものを <span class="key">ネットワーク</span> といいます。
+  </p>
+  <div class="tip">「net」は英語で「網」。漁で使う網（ネット）と同じ言葉です。</div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="num">2</span>ネットワークの歴史 ― 回線交換からパケット交換へ</h2>
+  <p>1960年代、人々は1台の大型コンピューターに<b>電話回線</b>を使ってアクセスしていました。</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 780 250" xmlns="http://www.w3.org/2000/svg">
+      <!-- 左：回線交換 -->
+      <rect x="5" y="5" width="375" height="240" rx="12" fill="#fff6ee" stroke="#e67e22" stroke-width="2"/>
+      <text x="192" y="32" text-anchor="middle" font-size="17" font-weight="bold" fill="#e67e22">回線交換方式（電話のしくみ）</text>
+      <rect x="25" y="65" width="70" height="44" rx="6" fill="#1f4e79"/><text x="60" y="93" text-anchor="middle" fill="#fff" font-size="14">Aさん</text>
+      <rect x="290" y="65" width="70" height="44" rx="6" fill="#1f4e79"/><text x="325" y="93" text-anchor="middle" fill="#fff" font-size="14">Bさん</text>
+      <line x1="95" y1="87" x2="290" y2="87" stroke="#e67e22" stroke-width="10" stroke-linecap="round"/>
+      <text x="192" y="72" text-anchor="middle" font-size="13" fill="#a04000">専用の通り道（ずっと使用中）</text>
+      <rect x="25" y="160" width="70" height="44" rx="6" fill="#7f8c8d"/><text x="60" y="188" text-anchor="middle" fill="#fff" font-size="14">Cさん</text>
+      <line x1="95" y1="182" x2="185" y2="112" stroke="#999" stroke-width="3" stroke-dasharray="6 5"/>
+      <text x="200" y="140" font-size="30" fill="#c0392b" font-weight="bold">×</text>
+      <text x="228" y="150" font-size="14" fill="#c0392b" font-weight="bold">話し中で使えない！</text>
+      <text x="192" y="232" text-anchor="middle" font-size="12.5" fill="#555">データを送っていない間も回線をひとりじめ</text>
+
+      <!-- 右：パケット交換 -->
+      <rect x="400" y="5" width="375" height="240" rx="12" fill="#eef7f1" stroke="#2e8b57" stroke-width="2"/>
+      <text x="587" y="32" text-anchor="middle" font-size="17" font-weight="bold" fill="#2e8b57">パケット交換方式</text>
+      <rect x="415" y="60" width="62" height="40" rx="6" fill="#1f4e79"/><text x="446" y="86" text-anchor="middle" fill="#fff" font-size="13">Aさん</text>
+      <rect x="415" y="165" width="62" height="40" rx="6" fill="#8e44ad"/><text x="446" y="191" text-anchor="middle" fill="#fff" font-size="13">Cさん</text>
+      <rect x="698" y="60" width="62" height="40" rx="6" fill="#1f4e79"/><text x="729" y="86" text-anchor="middle" fill="#fff" font-size="13">Bさん</text>
+      <rect x="698" y="165" width="62" height="40" rx="6" fill="#8e44ad"/><text x="729" y="191" text-anchor="middle" fill="#fff" font-size="13">Dさん</text>
+      <line x1="477" y1="80" x2="540" y2="132" stroke="#999" stroke-width="3"/>
+      <line x1="477" y1="185" x2="540" y2="132" stroke="#999" stroke-width="3"/>
+      <line x1="540" y1="132" x2="636" y2="132" stroke="#999" stroke-width="5"/>
+      <line x1="636" y1="132" x2="698" y2="80" stroke="#999" stroke-width="3"/>
+      <line x1="636" y1="132" x2="698" y2="185" stroke="#999" stroke-width="3"/>
+      <circle cx="540" cy="132" r="13" fill="#fff" stroke="#2e8b57" stroke-width="3"/>
+      <circle cx="636" cy="132" r="13" fill="#fff" stroke="#2e8b57" stroke-width="3"/>
+      <rect x="555" y="121" width="16" height="16" fill="#1f4e79"/><text x="563" y="134" text-anchor="middle" fill="#fff" font-size="11">1</text>
+      <rect x="576" y="121" width="16" height="16" fill="#8e44ad"/><text x="584" y="134" text-anchor="middle" fill="#fff" font-size="11">1</text>
+      <rect x="597" y="121" width="16" height="16" fill="#1f4e79"/><text x="605" y="134" text-anchor="middle" fill="#fff" font-size="11">2</text>
+      <rect x="490" y="86" width="16" height="16" fill="#1f4e79"/><text x="498" y="99" text-anchor="middle" fill="#fff" font-size="11">3</text>
+      <text x="587" y="168" text-anchor="middle" font-size="12" fill="#2e8b57">◯ ルーター（パケットを中継）</text>
+      <text x="587" y="232" text-anchor="middle" font-size="12.5" fill="#555">小分けにして、1本の回線をみんなで共有</text>
+    </svg>
+    <figcaption>図1　回線交換方式とパケット交換方式</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:22%"></th><th><span class="key">回線交換方式</span></th><th><span class="key">パケット交換方式</span></th></tr>
+    <tr><th>しくみ</th><td>1対1の通り道をつくり、やりとりが終わるまで使い続ける（電話の「話し中」）</td><td>データを <span class="key">パケット</span> という小さな単位に分割して流す</td></tr>
+    <tr><th>回線の使い方</th><td>データを送っていない間も回線を <span class="key">占有</span>（ひとりじめ）する</td><td>必要なときに必要な分だけ使う。ほかの人と回線を <span class="key">共有</span> できる</td></tr>
+    <tr><th>弱点・特ちょう</th><td>Webサイトを見るとき、ダウンロードは一瞬なのに、画面を読んでいる間もつなぎっぱなし → もったいない！</td><td>受け取ったコンピューターが、パケットを元のデータに <span class="key">復元</span> してはじめて見られる</td></tr>
+  </table>
+
+  <h3>パケットの中身</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 780 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="30" width="230" height="50" rx="6" fill="#d6e6f5" stroke="#1f4e79" stroke-width="2"/>
+      <text x="125" y="61" text-anchor="middle" font-size="15">元のデータ（写真など）</text>
+      <text x="275" y="62" text-anchor="middle" font-size="13" fill="#555">分割</text>
+      <path d="M252 70 L298 70" stroke="#555" stroke-width="2.5" marker-end="url(#ar1)"/>
+      <defs><marker id="ar1" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+      <g font-size="13">
+        <rect x="310" y="30" width="50" height="50" fill="#e67e22"/><rect x="360" y="30" width="90" height="50" fill="#d6e6f5" stroke="#1f4e79"/>
+        <text x="335" y="60" text-anchor="middle" fill="#fff">ヘッダ</text><text x="405" y="60" text-anchor="middle">データ①</text>
+        <rect x="465" y="30" width="50" height="50" fill="#e67e22"/><rect x="515" y="30" width="90" height="50" fill="#d6e6f5" stroke="#1f4e79"/>
+        <text x="490" y="60" text-anchor="middle" fill="#fff">ヘッダ</text><text x="560" y="60" text-anchor="middle">データ②</text>
+        <rect x="620" y="30" width="50" height="50" fill="#e67e22"/><rect x="670" y="30" width="90" height="50" fill="#d6e6f5" stroke="#1f4e79"/>
+        <text x="645" y="60" text-anchor="middle" fill="#fff">ヘッダ</text><text x="715" y="60" text-anchor="middle">データ③</text>
+      </g>
+      <text x="535" y="20" text-anchor="middle" font-size="13" fill="#555">パケット（3つ）</text>
+      <path d="M490 82 L420 118" stroke="#e67e22" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="250" y="118" width="340" height="72" rx="8" fill="#fff6ee" stroke="#e67e22" stroke-width="2"/>
+      <text x="265" y="142" font-size="14" font-weight="bold" fill="#a04000">ヘッダー（荷札のようなもの）</text>
+      <text x="265" y="163" font-size="13">・宛先（どのコンピューターに届けるか）・送信元</text>
+      <text x="265" y="182" font-size="13">・順番（データの何番目にあたるか）など</text>
+    </svg>
+    <figcaption>図2　データはパケットに分割され、それぞれにヘッダーがつく</figcaption>
+  </figure>
+  <p>
+    パケットには <span class="key">ヘッダー</span> がつけられます。ヘッダーには <span class="key">宛先</span> のコンピューターの情報や、
+    データの何番目にあたるかという <span class="key">順番</span> などが書かれています。宅配便の「荷札（伝票）」のようなものです。
+  </p>
+  <div class="teacher">「引っ越しの荷物を段ボール何箱かに分けて、1箱ずつ伝票を貼る」たとえが伝わりやすい。箱がバラバラに届いても、伝票の番号で元にもどせる。</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="num">3</span>プロトコル ― ネットワークの約束事</h2>
+  <p>
+    パケットをみんなが好き勝手に作って流しても、相手には伝わりません。そこで、パケットを処理するときの約束事が決められています。
+    この約束事を <span class="key">プロトコル</span> といいます。
+  </p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg">
+      <text x="20" y="50" font-size="30" font-family="Menlo, Consolas, monospace">
+        <tspan fill="#c0392b" font-weight="bold">https</tspan><tspan fill="#555">://</tspan><tspan fill="#1f4e79">www.example.com</tspan><tspan fill="#2e8b57">/index.html</tspan>
+      </text>
+      <path d="M22 62 v8 h88 v-8" fill="none" stroke="#c0392b" stroke-width="2"/>
+      <text x="66" y="95" text-anchor="middle" font-size="15" fill="#c0392b" font-weight="bold">プロトコル</text>
+      <path d="M162 62 v8 h270 v-8" fill="none" stroke="#1f4e79" stroke-width="2"/>
+      <text x="297" y="95" text-anchor="middle" font-size="15" fill="#1f4e79">ドメイン名（サーバーの名前）</text>
+      <path d="M440 62 v8 h200 v-8" fill="none" stroke="#2e8b57" stroke-width="2"/>
+      <text x="540" y="95" text-anchor="middle" font-size="15" fill="#2e8b57">ファイルの場所</text>
+    </svg>
+    <figcaption>図3　URLの最初の「https」がプロトコル</figcaption>
+  </figure>
+  <p>
+    <b>https</b> は「<b>H</b>yper<b>t</b>ext <b>T</b>ransfer <b>P</b>rotocol <span class="key">Secure</span>」の略。<br>
+    Webサーバーと <span class="key">Webブラウザ</span> の間で、データを <span class="key">暗号化</span> しながらやりとりするためのプロトコルです。
+    URLに https と書くことは「httpsの約束事にしたがってパケットを処理しますよ」という宣言なのです。
+  </p>
+  <div class="point">s（Secure＝安全）がない <b>http</b> は暗号化されないので、途中でデータを盗み見られるおそれがあります。</div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="num">4</span>インターネットにつながるまで ― 回線事業者・ISP・FTTH</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 780 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker></defs>
+      <rect x="4" y="22" width="292" height="120" rx="10" fill="#f5f7fa" stroke="#1f4e79" stroke-dasharray="6 4"/>
+      <text x="150" y="16" text-anchor="middle" font-size="13" fill="#1f4e79" font-weight="bold">家の中</text>
+      <rect x="14" y="60" width="74" height="48" rx="6" fill="#1f4e79"/><text x="51" y="89" text-anchor="middle" fill="#fff" font-size="13">PC・スマホ</text>
+      <rect x="108" y="60" width="86" height="48" rx="6" fill="#1f4e79"/><text x="151" y="81" text-anchor="middle" fill="#fff" font-size="12">Wi-Fi</text><text x="151" y="98" text-anchor="middle" fill="#fff" font-size="12">ルーター</text>
+      <rect x="214" y="60" width="72" height="48" rx="6" fill="#1f4e79"/><text x="250" y="89" text-anchor="middle" fill="#fff" font-size="13">ONU</text>
+      <line x1="88" y1="84" x2="106" y2="84" stroke="#777" stroke-width="2" marker-end="url(#ar2)"/>
+      <line x1="194" y1="84" x2="212" y2="84" stroke="#777" stroke-width="2" marker-end="url(#ar2)"/>
+      <line x1="286" y1="84" x2="396" y2="84" stroke="#e67e22" stroke-width="6"/>
+      <text x="341" y="74" text-anchor="middle" font-size="12" fill="#a04000">光ファイバー</text>
+      <text x="341" y="104" text-anchor="middle" font-size="13" fill="#a04000" font-weight="bold">FTTH</text>
+      <rect x="398" y="55" width="110" height="58" rx="8" fill="#e67e22"/><text x="453" y="80" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">回線事業者</text><text x="453" y="100" text-anchor="middle" fill="#fff" font-size="11">（線路を用意）</text>
+      <line x1="508" y1="84" x2="530" y2="84" stroke="#777" stroke-width="2" marker-end="url(#ar2)"/>
+      <rect x="532" y="55" width="100" height="58" rx="8" fill="#2e8b57"/><text x="582" y="80" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">ISP</text><text x="582" y="100" text-anchor="middle" fill="#fff" font-size="11">（入口を用意）</text>
+      <line x1="632" y1="84" x2="654" y2="84" stroke="#777" stroke-width="2" marker-end="url(#ar2)"/>
+      <ellipse cx="715" cy="84" rx="60" ry="40" fill="#d6e6f5" stroke="#1f4e79" stroke-width="2"/>
+      <text x="715" y="89" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f4e79">インターネット</text>
+      <path d="M398 150 h234" stroke="#555" stroke-width="1.5"/>
+      <text x="515" y="172" text-anchor="middle" font-size="13" fill="#555">どちらも「電気通信事業者」</text>
+    </svg>
+    <figcaption>図4　家からインターネットまでの道のり</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:22%">言葉</th><th>どんなもの？</th><th style="width:28%">たとえると</th></tr>
+    <tr><td><span class="key">電気通信事業者</span></td><td>法律（電気通信事業法）にもとづいて通信サービスを提供する会社の総称。回線事業者もISPも、携帯電話会社もふくまれる</td><td>交通に関わる会社みんな</td></tr>
+    <tr><td><span class="key">回線事業者</span></td><td>光ファイバーなどの通信回線（線路）を設置・提供する会社（例：NTT東日本・西日本）</td><td>道路をつくる会社</td></tr>
+    <tr><td><span class="key">ISP</span><br><small>Internet Service Provider</small></td><td>インターネットへの接続サービスを提供する会社。IPアドレス（ネット上の住所）を割り当てる（例：OCN、BIGLOBE など）</td><td>インターネットという街への入口・通行証</td></tr>
+    <tr><td><span class="key">FTTH</span><br><small>Fiber To The Home</small></td><td>光ファイバーを家まで直接引きこむ回線の方式。いわゆる「光回線」</td><td>家の前まで高速道路を通す</td></tr>
+    <tr><td>ONU</td><td>光の信号とパソコンが使う電気の信号を変換する装置</td><td>通訳さん</td></tr>
+  </table>
+  <div class="tip">最近は回線とISPをセットで契約できるサービスも多く、利用者からは1つの会社に見えることもあります。</div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="num">5</span>LANとWAN ／ イーサネットとIEEE</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 780 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="20" width="230" height="160" rx="14" fill="#eaf1f8" stroke="#1f4e79" stroke-width="2"/>
+      <text x="125" y="45" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f4e79">家のLAN</text>
+      <rect x="30" y="70" width="56" height="36" rx="5" fill="#1f4e79"/><text x="58" y="93" text-anchor="middle" fill="#fff" font-size="12">PC</text>
+      <rect x="30" y="125" width="56" height="36" rx="5" fill="#1f4e79"/><text x="58" y="148" text-anchor="middle" fill="#fff" font-size="12">スマホ</text>
+      <rect x="150" y="96" width="74" height="40" rx="5" fill="#2e8b57"/><text x="187" y="121" text-anchor="middle" fill="#fff" font-size="12">ルーター</text>
+      <line x1="86" y1="88" x2="150" y2="110" stroke="#555" stroke-width="2"/>
+      <line x1="86" y1="143" x2="150" y2="122" stroke="#555" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="540" y="20" width="230" height="160" rx="14" fill="#eaf1f8" stroke="#1f4e79" stroke-width="2"/>
+      <text x="655" y="45" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f4e79">学校のLAN</text>
+      <rect x="556" y="96" width="74" height="40" rx="5" fill="#2e8b57"/><text x="593" y="121" text-anchor="middle" fill="#fff" font-size="12">ルーター</text>
+      <rect x="690" y="60" width="56" height="34" rx="5" fill="#1f4e79"/><text x="718" y="82" text-anchor="middle" fill="#fff" font-size="12">PC</text>
+      <rect x="690" y="100" width="56" height="34" rx="5" fill="#1f4e79"/><text x="718" y="122" text-anchor="middle" fill="#fff" font-size="12">PC</text>
+      <rect x="690" y="140" width="56" height="34" rx="5" fill="#1f4e79"/><text x="718" y="162" text-anchor="middle" fill="#fff" font-size="12">PC</text>
+      <line x1="630" y1="116" x2="690" y2="77" stroke="#555" stroke-width="2"/>
+      <line x1="630" y1="116" x2="690" y2="117" stroke="#555" stroke-width="2"/>
+      <line x1="630" y1="116" x2="690" y2="157" stroke="#555" stroke-width="2"/>
+      <ellipse cx="390" cy="116" rx="110" ry="55" fill="#fff6ee" stroke="#e67e22" stroke-width="2"/>
+      <text x="390" y="112" text-anchor="middle" font-size="18" font-weight="bold" fill="#e67e22">WAN</text>
+      <text x="390" y="134" text-anchor="middle" font-size="12" fill="#a04000">通信事業者の回線</text>
+      <line x1="224" y1="116" x2="280" y2="116" stroke="#e67e22" stroke-width="4"/>
+      <line x1="500" y1="116" x2="556" y2="116" stroke="#e67e22" stroke-width="4"/>
+      <text x="58" y="122" text-anchor="middle" font-size="10" fill="#555">有線</text>
+    </svg>
+    <figcaption>図5　LAN（せまい範囲）どうしをWAN（広い範囲）でつなぐ</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:22%">言葉</th><th>意味</th></tr>
+    <tr><td><span class="key">LAN</span></td><td>Local Area Network。家・学校・会社の建物など<b>限られた範囲</b>のネットワーク</td></tr>
+    <tr><td><span class="key">WAN</span></td><td>Wide Area Network。離れた場所にあるLANどうしをつなぐ<b>広い範囲</b>のネットワーク。通信事業者の回線を使う</td></tr>
+    <tr><td><span class="key">イーサネット</span></td><td>有線LANでもっとも広く使われている通信の規格。LANケーブルをさして使う</td></tr>
+    <tr><td><span class="key">IEEE</span><br><small>アイ・トリプル・イー</small></td><td>電気・電子の技術の規格を決めているアメリカの学会。<br>有線LAN（イーサネット）は <b>IEEE 802.3</b>、無線LANは <b>IEEE <span class="key">802.11</span></b> という規格名</td></tr>
+  </table>
+  <div class="tip">「Wi-Fi」は、IEEE 802.11 の規格にしたがった機器どうしがつながることを保証する“ブランド名”です。</div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2><span class="num">6</span>無線LAN（Wi-Fi）</h2>
+
+  <h3>周波数ってなに？</h3>
+  <p>
+    無線LANは<b>電波</b>でデータを送ります。電波は「波」で、1秒間に波がくり返す回数を <span class="key">周波数</span> といい、単位は
+    <span class="key">Hz</span>（ヘルツ）です。<br>
+    1GHz（ギガヘルツ）＝10億Hz なので、2.4GHz は1秒間に <span class="key">24億</span> 回もふるえている電波です。
+  </p>
+  <figure class="fig">
+    <svg viewBox="0 0 780 200" xmlns="http://www.w3.org/2000/svg">
+      <text x="10" y="55" font-size="18" font-weight="bold" fill="#1f4e79">2.4GHz</text>
+      <text x="10" y="76" font-size="12" fill="#555">波がゆったり</text>
+      <path d="M150,60 q30,-36 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0" fill="none" stroke="#1f4e79" stroke-width="3"/>
+      <text x="10" y="145" font-size="18" font-weight="bold" fill="#e67e22">5GHz</text>
+      <text x="10" y="166" font-size="12" fill="#555">波がこまかい</text>
+      <path d="M150,150 q15,-36 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="#e67e22" stroke-width="3"/>
+      <line x1="150" y1="190" x2="750" y2="190" stroke="#999"/>
+      <text x="450" y="186" text-anchor="middle" font-size="11" fill="#777">同じ時間でくらべると…（イメージ図）</text>
+    </svg>
+    <figcaption>図6　周波数が高いほど、波がこまかい</figcaption>
+  </figure>
+  <p>
+    データは、電波の波の<b>強さやタイミング</b>を少しずつ変えることで「0」と「1」を表して送ります。これを <span class="key">変調</span> といいます。
+  </p>
+
+  <h3>2.4GHz と 5GHz、どっちがいい？</h3>
+  <table>
+    <tr><th></th><th>2.4GHz帯</th><th>5GHz帯</th></tr>
+    <tr><th>障害物（かべ・床）</th><td>◎ 強い（回りこんで届く）</td><td>△ 弱い</td></tr>
+    <tr><th>届く距離</th><td>◎ 遠くまで届く</td><td>△ 近め</td></tr>
+    <tr><th>速さ</th><td>△ 遅め</td><td>◎ 速い</td></tr>
+    <tr><th>ほかの機器のじゃま</th><td>✕ 受けやすい（電子レンジ・Bluetoothなど）</td><td>◎ 受けにくい</td></tr>
+    <tr><th>向いている場面</th><td>離れた部屋・かべが多い場所</td><td>ルーターの近くで動画やゲーム</td></tr>
+  </table>
+  <div class="point">
+    電子レンジは 2.45GHz 付近の電波で食べ物の水分をふるわせて温めます。Wi-Fi の 2.4GHz帯とほぼ同じなので、
+    もれ出た電波が「雑音」になり Wi-Fi の電波を乱します。これを <span class="key">干渉</span> といいます。
+    → 電子レンジを使うと動画が止まるときは、<b>5GHz に切りかえる</b>と改善しやすい！
+  </div>
+
+  <h3>無線LANがつながるしくみ（ざっくり）</h3>
+  <div class="steps">
+    <div><b>① 名前を発信</b>親機（アクセスポイント）が、自分のネットワーク名 <span class="key">SSID</span> を電波で知らせる</div>
+    <div><b>② 接続する</b>スマホでSSIDを選び、パスワードを入力。正しければ仲間入り</div>
+    <div><b>③ データをやりとり</b>電波が「空いているか」を確認してから送る。同時に送るとぶつかるから</div>
+  </div>
+
+  <h3>メッシュWi-Fi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="h1"><rect x="10" y="30" width="360" height="160"/></clipPath>
+        <clipPath id="h2"><rect x="410" y="30" width="360" height="160"/></clipPath>
+      </defs>
+      <text x="190" y="20" text-anchor="middle" font-size="15" font-weight="bold" fill="#555">ルーター1台だけ</text>
+      <g clip-path="url(#h1)">
+        <circle cx="50" cy="150" r="190" fill="#1f4e79" opacity=".12"/>
+      </g>
+      <rect x="10" y="30" width="360" height="160" fill="none" stroke="#333" stroke-width="2"/>
+      <line x1="130" y1="30" x2="130" y2="190" stroke="#333" stroke-width="2"/><line x1="250" y1="30" x2="250" y2="190" stroke="#333" stroke-width="2"/>
+      <rect x="35" y="135" width="30" height="30" rx="4" fill="#1f4e79"/>
+      <text x="310" y="105" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">電波が</text>
+      <text x="310" y="124" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">弱い…</text>
+
+      <text x="590" y="20" text-anchor="middle" font-size="15" font-weight="bold" fill="#2e8b57">メッシュWi-Fi</text>
+      <g clip-path="url(#h2)" fill="#2e8b57" opacity=".14">
+        <circle cx="450" cy="150" r="120"/><circle cx="590" cy="90" r="120"/><circle cx="730" cy="150" r="120"/>
+      </g>
+      <rect x="410" y="30" width="360" height="160" fill="none" stroke="#333" stroke-width="2"/>
+      <line x1="530" y1="30" x2="530" y2="190" stroke="#333" stroke-width="2"/><line x1="650" y1="30" x2="650" y2="190" stroke="#333" stroke-width="2"/>
+      <line x1="450" y1="150" x2="590" y2="90" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="590" y1="90" x2="730" y2="150" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="450" y1="150" x2="730" y2="150" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="435" y="135" width="30" height="30" rx="4" fill="#2e8b57"/>
+      <rect x="575" y="75" width="30" height="30" rx="4" fill="#2e8b57"/>
+      <rect x="715" y="135" width="30" height="30" rx="4" fill="#2e8b57"/>
+      <text x="590" y="180" text-anchor="middle" font-size="13" fill="#2e8b57" font-weight="bold">家じゅうどこでもつながる！</text>
+    </svg>
+    <figcaption>図7　メッシュWi-Fi は複数の機器が網の目のように協力する</figcaption>
+  </figure>
+  <p>
+    <span class="key">メッシュWi-Fi</span> は、親機と複数の中継機（サテライト）が<b>網の目（メッシュ）</b>のように連携して、家全体を1つのネットワークでカバーするしくみです。
+    部屋を移動しても、いちばん電波のよい機器に自動で切りかわります。
+  </p>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2><span class="num">7</span>データがこわれていないか確かめる ― チェックサムとCRC</h2>
+  <p>
+    通信の途中で、雑音（ノイズ）によってデータが変わってしまうことがあります。それを受け取った側で見つけるしくみを
+    <span class="key">誤り検出</span> といいます。
+  </p>
+  <h3>チェックサム ― 合計を一緒に送る</h3>
+  <p>送りたいデータを<b>足し算した合計</b>をいっしょに送ります。受け取った側でも合計を計算して、くらべます。これを <span class="key">チェックサム</span> といいます。</p>
+  <div class="flow">
+    <div class="box">送信：3, 5, 8<br><b>合計 16</b> も送る</div>
+    <div class="arrow">→ ノイズ →</div>
+    <div class="box">受信：3, <b style="color:#c0392b">6</b>, 8<br>計算すると <b>17</b></div>
+    <div class="arrow">→</div>
+    <div class="box ng">16 ≠ 17<br>エラー発見！</div>
+  </div>
+  <p>ただし弱点も…。データの順番が入れかわって「3, 8, 5」になっても合計は16のまま。気づけません。</p>
+
+  <h3>CRC ― 割り算の余りを使う</h3>
+  <p>
+    <span class="key">CRC</span>（Cyclic Redundancy Check：巡回冗長検査）は、データを決まった数で<b>割った余り</b>をいっしょに送る、より強力な方法です。イーサネットでも使われています。
+  </p>
+  <div class="flow">
+    <div class="box">送信：1234<br>1234 ÷ 7 の<b>余り 2</b> も送る</div>
+    <div class="arrow">→ 入れかわり →</div>
+    <div class="box">受信：12<b style="color:#c0392b">43</b><br>1243 ÷ 7 の余り <b>4</b></div>
+    <div class="arrow">→</div>
+    <div class="box ng">2 ≠ 4<br>エラー発見！</div>
+  </div>
+  <div class="tip">本物のCRCは、2進数（0と1）を使った特別な割り算で計算します。考え方は「余りでチェック」と同じです。</div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2><span class="num">8</span>通信にかかる時間を計算しよう</h2>
+  <p>
+    通信の速さは <span class="key">bps</span>（bits per second：1秒間に送れるビット数）で表します。<br>
+    ファイルの大きさは「バイト（B）」で表すことが多いので、<b>1バイト＝ <span class="key">8</span> ビット</b> で変換します。
+  </p>
+  <div class="formula">転送時間（秒）＝ データ量（ビット）÷ 通信速度（bps）</div>
+  <table>
+    <tr><th>単位</th><td>1KB＝1,000B　／　1MB＝1,000KB　／　1GB＝1,000MB（授業ではこの値で計算）<br>Mbps＝100万bps、Gbps＝10億bps</td></tr>
+  </table>
+  <h3>例題：1曲 5MB の音楽を、40Mbps の回線でダウンロードすると？</h3>
+  <ol>
+    <li>バイトをビットに：5MB × 8 ＝ <b>40Mb</b>（メガビット）</li>
+    <li>速度で割る：40Mb ÷ 40Mbps ＝ <b>1秒</b></li>
+    <li>では1,000曲なら？ → 1秒 × 1,000 ＝ 1,000秒 ＝ <b>約16分40秒</b></li>
+  </ol>
+  <div class="tip">実際の通信では、混雑やパケットのヘッダーの分もあるので、計算より時間がかかることがほとんどです。</div>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2><span class="num">9</span>やってみよう！ Windows のコマンドでネットワークを調べる</h2>
+  <p><b>準備：</b>「Windowsキー ＋ R」→ <code>cmd</code> と入力して Enter（コマンドプロンプトが開く）</p>
+  <table>
+    <tr><th style="width:24%">コマンド</th><th>わかること</th></tr>
+    <tr><td><code>ipconfig</code></td><td>自分のPCの <b>IPアドレス</b>（ネット上の住所）など</td></tr>
+    <tr><td><code>ping 8.8.8.8</code></td><td>相手まで<b>パケットが届くか</b>、往復に何ミリ秒（ms）かかるか</td></tr>
+    <tr><td><code>tracert www.google.com</code></td><td>相手に届くまでに<b>通るルーターの道すじ</b>（＝パケットのリレー）</td></tr>
+    <tr><td><code>nslookup www.google.com</code></td><td>ドメイン名に対応する <b>IPアドレス</b></td></tr>
+  </table>
+  <pre><span class="cmd">C:\&gt; ping 8.8.8.8</span>
+
+8.8.8.8 に ping を送信しています 32 バイトのデータ:
+8.8.8.8 からの応答: バイト数 =32 <span class="hl">時間 =12ms</span> TTL=117
+8.8.8.8 からの応答: バイト数 =32 <span class="hl">時間 =11ms</span> TTL=117
+   …
+    <span class="hl">最小 = 11ms、最大 = 13ms、平均 = 12ms</span></pre>
+  <pre><span class="cmd">C:\&gt; tracert www.google.com</span>
+
+  1     1 ms     1 ms     1 ms  192.168.1.1        ← 家（学校）のルーター
+  2     5 ms     4 ms     5 ms  xxx.xxx.xxx.xxx    ← ISPのルーター
+   …
+ <span class="hl">10    12 ms    11 ms    12 ms  142.250.xxx.xxx    ← 目的地に到着！</span></pre>
+  <div class="point">tracert を使うと、パケットがたくさんのルーターをリレーして届いていることが目で見てわかります。</div>
+  <div class="teacher">学校のネットワークでは ping / tracert（ICMP）が止められている場合がある。事前に教室のPCで動作確認しておくこと。結果の数字は環境で変わる。</div>
+</section>
+
+<!-- まとめ -->
+<section>
+  <h2><span class="num">★</span>今日の大切な言葉</h2>
+  <div class="glossary">
+    <div><b>ネットワーク</b>：コンピューターをつないだ情報網</div>
+    <div><b>回線交換方式</b>：1対1の通り道を占有する方式</div>
+    <div><b>パケット交換方式</b>：パケットに分割し回線を共有する方式</div>
+    <div><b>パケット</b>：データを分割した小さな単位</div>
+    <div><b>ヘッダー</b>：宛先・順番などを書いた荷札</div>
+    <div><b>プロトコル</b>：通信の約束事</div>
+    <div><b>https</b>：暗号化してやりとりするプロトコル</div>
+    <div><b>電気通信事業者</b>：通信サービスを提供する事業者の総称</div>
+    <div><b>回線事業者</b>：通信回線（線路）を提供</div>
+    <div><b>ISP</b>：インターネットへの接続を提供</div>
+    <div><b>FTTH</b>：光ファイバーを家まで引く方式</div>
+    <div><b>LAN / WAN</b>：せまい範囲 / 広い範囲のネットワーク</div>
+    <div><b>イーサネット</b>：有線LANの代表的な規格</div>
+    <div><b>IEEE</b>：規格を決める学会（無線LANは802.11）</div>
+    <div><b>周波数（Hz）</b>：1秒間に波がくり返す回数</div>
+    <div><b>干渉</b>：同じ周波数の電波どうしが乱しあうこと</div>
+    <div><b>SSID</b>：無線LANのネットワーク名</div>
+    <div><b>メッシュWi-Fi</b>：複数の機器で家全体をカバー</div>
+    <div><b>チェックサム / CRC</b>：データの誤りを見つける方法</div>
+    <div><b>bps</b>：1秒間に送れるビット数（1バイト＝8ビット）</div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
