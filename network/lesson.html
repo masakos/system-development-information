@@ -96,15 +96,6 @@
   <p>インターネットはどうやって動いているの？ ― パケット・プロトコル・LAN・無線LAN</p>
 </header>
 
-<div class="goal">
-  <h3>今日のめあて</h3>
-  <ul>
-    <li>データが「パケット」に分けられて届くしくみを説明できる</li>
-    <li>プロトコル・LAN・WAN・ISP など大切な言葉を覚える</li>
-    <li>通信にかかる時間を計算したり、コマンドで実際にネットワークを調べたりできる</li>
-  </ul>
-</div>
-
 <!-- 1 -->
 <section>
   <h2><span class="num">1</span>ネットワークってなに？</h2>
@@ -195,7 +186,6 @@
     パケットには <span class="key">ヘッダー</span> がつけられます。ヘッダーには <span class="key">宛先</span> のコンピューターの情報や、
     データの何番目にあたるかという <span class="key">順番</span> などが書かれています。宅配便の「荷札（伝票）」のようなものです。
   </p>
-  <div class="teacher">「引っ越しの荷物を段ボール何箱かに分けて、1箱ずつ伝票を貼る」たとえが伝わりやすい。箱がバラバラに届いても、伝票の番号で元にもどせる。</div>
 </section>
 
 <!-- 3 -->
@@ -302,7 +292,7 @@
     <tr><td><span class="key">イーサネット</span></td><td>有線LANでもっとも広く使われている通信の規格。LANケーブルをさして使う</td></tr>
     <tr><td><span class="key">IEEE</span><br><small>アイ・トリプル・イー</small></td><td>電気・電子の技術の規格を決めているアメリカの学会。<br>有線LAN（イーサネット）は <b>IEEE 802.3</b>、無線LANは <b>IEEE <span class="key">802.11</span></b> という規格名</td></tr>
   </table>
-  <div class="tip">「Wi-Fi」は、IEEE 802.11 の規格にしたがった機器どうしがつながることを保証する“ブランド名”です。</div>
+  <div class="tip">Wi-Fiは、無線LAN機器の相互接続性を認証するためのブランド名です。</div>
 </section>
 
 <!-- 6 -->
@@ -313,7 +303,7 @@
   <p>
     無線LANは<b>電波</b>でデータを送ります。電波は「波」で、1秒間に波がくり返す回数を <span class="key">周波数</span> といい、単位は
     <span class="key">Hz</span>（ヘルツ）です。<br>
-    1GHz（ギガヘルツ）＝10億Hz なので、2.4GHz は1秒間に <span class="key">24億</span> 回もふるえている電波です。
+    1GHz（ギガヘルツ）＝10億Hzなので、2.4GHzの電波は1秒間に24億回振動しています。
   </p>
   <figure class="fig">
     <svg viewBox="0 0 780 200" xmlns="http://www.w3.org/2000/svg">
@@ -333,14 +323,16 @@
   </p>
 
   <h3>2.4GHz と 5GHz、どっちがいい？</h3>
+
   <table>
     <tr><th></th><th>2.4GHz帯</th><th>5GHz帯</th></tr>
-    <tr><th>障害物（かべ・床）</th><td>◎ 強い（回りこんで届く）</td><td>△ 弱い</td></tr>
-    <tr><th>届く距離</th><td>◎ 遠くまで届く</td><td>△ 近め</td></tr>
-    <tr><th>速さ</th><td>△ 遅め</td><td>◎ 速い</td></tr>
-    <tr><th>ほかの機器のじゃま</th><td>✕ 受けやすい（電子レンジ・Bluetoothなど）</td><td>◎ 受けにくい</td></tr>
+    <tr><th>障害物（かべ・床）</th><td>◎ 比較的強い</td><td>△ 比較的弱い</td></tr>
+    <tr><th>届く距離</th><td>◎ 遠くまで届きやすい</td><td>△ 短めになりやすい</td></tr>
+    <tr><th>速さ</th><td>△ 遅めになりやすい</td><td>◎ 速い通信に向いている</td></tr>
+    <tr><th>ほかの機器との干渉</th><td>△ 受けやすい（電子レンジ・Bluetoothなど）</td><td>◎ 比較的受けにくい</td></tr>
     <tr><th>向いている場面</th><td>離れた部屋・かべが多い場所</td><td>ルーターの近くで動画やゲーム</td></tr>
   </table>
+
   <div class="point">
     電子レンジは 2.45GHz 付近の電波で食べ物の水分をふるわせて温めます。Wi-Fi の 2.4GHz帯とほぼ同じなので、
     もれ出た電波が「雑音」になり Wi-Fi の電波を乱します。これを <span class="key">干渉</span> といいます。
@@ -349,48 +341,10 @@
 
   <h3>無線LANがつながるしくみ（ざっくり）</h3>
   <div class="steps">
-    <div><b>① 名前を発信</b>親機（アクセスポイント）が、自分のネットワーク名 <span class="key">SSID</span> を電波で知らせる</div>
-    <div><b>② 接続する</b>スマホでSSIDを選び、パスワードを入力。正しければ仲間入り</div>
-    <div><b>③ データをやりとり</b>電波が「空いているか」を確認してから送る。同時に送るとぶつかるから</div>
+    <div><b>① 名前を発信</b>親機（アクセスポイント）が、自分のネットワーク名 <span class="key">SSID</span> などの情報を電波で定期的に知らせる（SSIDを隠す設定もできる）</div>
+    <div><b>② 接続する</b>スマホでSSIDを選び、パスワードを入力。認証に成功すると接続できる</div>
+    <div><b>③ データをやりとり</b>ほかの機器が通信していないか確認してからデータを送る。同時に送信してぶつかった場合は、再送することもある</div>
   </div>
-
-  <h3>メッシュWi-Fi</h3>
-  <figure class="fig">
-    <svg viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <clipPath id="h1"><rect x="10" y="30" width="360" height="160"/></clipPath>
-        <clipPath id="h2"><rect x="410" y="30" width="360" height="160"/></clipPath>
-      </defs>
-      <text x="190" y="20" text-anchor="middle" font-size="15" font-weight="bold" fill="#555">ルーター1台だけ</text>
-      <g clip-path="url(#h1)">
-        <circle cx="50" cy="150" r="190" fill="#1f4e79" opacity=".12"/>
-      </g>
-      <rect x="10" y="30" width="360" height="160" fill="none" stroke="#333" stroke-width="2"/>
-      <line x1="130" y1="30" x2="130" y2="190" stroke="#333" stroke-width="2"/><line x1="250" y1="30" x2="250" y2="190" stroke="#333" stroke-width="2"/>
-      <rect x="35" y="135" width="30" height="30" rx="4" fill="#1f4e79"/>
-      <text x="310" y="105" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">電波が</text>
-      <text x="310" y="124" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">弱い…</text>
-
-      <text x="590" y="20" text-anchor="middle" font-size="15" font-weight="bold" fill="#2e8b57">メッシュWi-Fi</text>
-      <g clip-path="url(#h2)" fill="#2e8b57" opacity=".14">
-        <circle cx="450" cy="150" r="120"/><circle cx="590" cy="90" r="120"/><circle cx="730" cy="150" r="120"/>
-      </g>
-      <rect x="410" y="30" width="360" height="160" fill="none" stroke="#333" stroke-width="2"/>
-      <line x1="530" y1="30" x2="530" y2="190" stroke="#333" stroke-width="2"/><line x1="650" y1="30" x2="650" y2="190" stroke="#333" stroke-width="2"/>
-      <line x1="450" y1="150" x2="590" y2="90" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/>
-      <line x1="590" y1="90" x2="730" y2="150" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/>
-      <line x1="450" y1="150" x2="730" y2="150" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/>
-      <rect x="435" y="135" width="30" height="30" rx="4" fill="#2e8b57"/>
-      <rect x="575" y="75" width="30" height="30" rx="4" fill="#2e8b57"/>
-      <rect x="715" y="135" width="30" height="30" rx="4" fill="#2e8b57"/>
-      <text x="590" y="180" text-anchor="middle" font-size="13" fill="#2e8b57" font-weight="bold">家じゅうどこでもつながる！</text>
-    </svg>
-    <figcaption>図7　メッシュWi-Fi は複数の機器が網の目のように協力する</figcaption>
-  </figure>
-  <p>
-    <span class="key">メッシュWi-Fi</span> は、親機と複数の中継機（サテライト）が<b>網の目（メッシュ）</b>のように連携して、家全体を1つのネットワークでカバーするしくみです。
-    部屋を移動しても、いちばん電波のよい機器に自動で切りかわります。
-  </p>
 </section>
 
 <!-- 7 -->
@@ -413,8 +367,17 @@
 
   <h3>CRC ― 割り算の余りを使う</h3>
   <p>
-    <span class="key">CRC</span>（Cyclic Redundancy Check：巡回冗長検査）は、データを決まった数で<b>割った余り</b>をいっしょに送る、より強力な方法です。イーサネットでも使われています。
+    <span class="key">CRC</span>（Cyclic Redundancy Check：巡回冗長検査）は、
+    データを<b>多項式</b>として表し、決められた多項式で割った余りを計算して、データといっしょに送ります。
   </p>
+
+  <div class="tip">
+    <b>多項式とは？</b><br>
+    数字や文字を使って、足し算・引き算・掛け算などで表した式のことです。
+    例えば、<b>3x² + 2x + 1</b> のような式です。
+    CRCでは、データの0と1を使って多項式を表します。
+  </div>
+
   <div class="flow">
     <div class="box">送信：1234<br>1234 ÷ 7 の<b>余り 2</b> も送る</div>
     <div class="arrow">→ 入れかわり →</div>
@@ -422,7 +385,12 @@
     <div class="arrow">→</div>
     <div class="box ng">2 ≠ 4<br>エラー発見！</div>
   </div>
-  <div class="tip">本物のCRCは、2進数（0と1）を使った特別な割り算で計算します。考え方は「余りでチェック」と同じです。</div>
+
+  <div class="tip">
+    上の計算は、余りを使ってエラーを見つける考え方を示した簡単な例です。
+    本物のCRCでは、0と1で表したデータを多項式として扱い、特殊な割り算（XORを使った計算）で余りを求めます。
+  </div>
+
 </section>
 
 <!-- 8 -->
@@ -443,61 +411,6 @@
     <li>では1,000曲なら？ → 1秒 × 1,000 ＝ 1,000秒 ＝ <b>約16分40秒</b></li>
   </ol>
   <div class="tip">実際の通信では、混雑やパケットのヘッダーの分もあるので、計算より時間がかかることがほとんどです。</div>
-</section>
-
-<!-- 9 -->
-<section>
-  <h2><span class="num">9</span>やってみよう！ Windows のコマンドでネットワークを調べる</h2>
-  <p><b>準備：</b>「Windowsキー ＋ R」→ <code>cmd</code> と入力して Enter（コマンドプロンプトが開く）</p>
-  <table>
-    <tr><th style="width:24%">コマンド</th><th>わかること</th></tr>
-    <tr><td><code>ipconfig</code></td><td>自分のPCの <b>IPアドレス</b>（ネット上の住所）など</td></tr>
-    <tr><td><code>ping 8.8.8.8</code></td><td>相手まで<b>パケットが届くか</b>、往復に何ミリ秒（ms）かかるか</td></tr>
-    <tr><td><code>tracert www.google.com</code></td><td>相手に届くまでに<b>通るルーターの道すじ</b>（＝パケットのリレー）</td></tr>
-    <tr><td><code>nslookup www.google.com</code></td><td>ドメイン名に対応する <b>IPアドレス</b></td></tr>
-  </table>
-  <pre><span class="cmd">C:\&gt; ping 8.8.8.8</span>
-
-8.8.8.8 に ping を送信しています 32 バイトのデータ:
-8.8.8.8 からの応答: バイト数 =32 <span class="hl">時間 =12ms</span> TTL=117
-8.8.8.8 からの応答: バイト数 =32 <span class="hl">時間 =11ms</span> TTL=117
-   …
-    <span class="hl">最小 = 11ms、最大 = 13ms、平均 = 12ms</span></pre>
-  <pre><span class="cmd">C:\&gt; tracert www.google.com</span>
-
-  1     1 ms     1 ms     1 ms  192.168.1.1        ← 家（学校）のルーター
-  2     5 ms     4 ms     5 ms  xxx.xxx.xxx.xxx    ← ISPのルーター
-   …
- <span class="hl">10    12 ms    11 ms    12 ms  142.250.xxx.xxx    ← 目的地に到着！</span></pre>
-  <div class="point">tracert を使うと、パケットがたくさんのルーターをリレーして届いていることが目で見てわかります。</div>
-  <div class="teacher">学校のネットワークでは ping / tracert（ICMP）が止められている場合がある。事前に教室のPCで動作確認しておくこと。結果の数字は環境で変わる。</div>
-</section>
-
-<!-- まとめ -->
-<section>
-  <h2><span class="num">★</span>今日の大切な言葉</h2>
-  <div class="glossary">
-    <div><b>ネットワーク</b>：コンピューターをつないだ情報網</div>
-    <div><b>回線交換方式</b>：1対1の通り道を占有する方式</div>
-    <div><b>パケット交換方式</b>：パケットに分割し回線を共有する方式</div>
-    <div><b>パケット</b>：データを分割した小さな単位</div>
-    <div><b>ヘッダー</b>：宛先・順番などを書いた荷札</div>
-    <div><b>プロトコル</b>：通信の約束事</div>
-    <div><b>https</b>：暗号化してやりとりするプロトコル</div>
-    <div><b>電気通信事業者</b>：通信サービスを提供する事業者の総称</div>
-    <div><b>回線事業者</b>：通信回線（線路）を提供</div>
-    <div><b>ISP</b>：インターネットへの接続を提供</div>
-    <div><b>FTTH</b>：光ファイバーを家まで引く方式</div>
-    <div><b>LAN / WAN</b>：せまい範囲 / 広い範囲のネットワーク</div>
-    <div><b>イーサネット</b>：有線LANの代表的な規格</div>
-    <div><b>IEEE</b>：規格を決める学会（無線LANは802.11）</div>
-    <div><b>周波数（Hz）</b>：1秒間に波がくり返す回数</div>
-    <div><b>干渉</b>：同じ周波数の電波どうしが乱しあうこと</div>
-    <div><b>SSID</b>：無線LANのネットワーク名</div>
-    <div><b>メッシュWi-Fi</b>：複数の機器で家全体をカバー</div>
-    <div><b>チェックサム / CRC</b>：データの誤りを見つける方法</div>
-    <div><b>bps</b>：1秒間に送れるビット数（1バイト＝8ビット）</div>
-  </div>
 </section>
 
 </div>
