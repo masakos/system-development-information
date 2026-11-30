@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>テスト 確認問題</title>
+<title>ホワイトボックステスト 確認問題</title>
 <style>
   @page { size: A4; margin: 10mm 11mm; }
   * { box-sizing: border-box; }
@@ -20,7 +20,7 @@
   .name { font-size: 9pt; }
   .name span { display: inline-block; border-bottom: 0.8px solid #000; width: 12mm; margin-right: 2mm; }
   .name span.long { width: 40mm; }
-  .q { break-inside: avoid; margin-bottom: 3mm; }
+  .q { break-inside: avoid; margin-bottom: 4mm; }
   .q h2 { font-size: 10.5pt; margin: 0 0 1mm; border-left: 3px solid #000; padding-left: 2mm; }
   .q p { margin: 0 0 1mm; }
   .note { font-size: 8.5pt; }
@@ -28,16 +28,22 @@
   th, td { border: 0.6px solid #000; padding: 0.8mm 2.5mm; text-align: center; }
   th { background: #eee; font-weight: normal; }
   td.l { text-align: left; }
-  pre { margin: 1mm 0 1.5mm; padding: 1.5mm 2.5mm; border: 0.6px solid #000; font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; line-height: 1.75; white-space: pre-wrap; }
   .bl {
     display: inline-block; position: relative; vertical-align: middle;
-    min-width: 18mm; height: 5.5mm; border: 0.8px solid #000; background: #fff;
+    min-width: 14mm; height: 5.5mm; border: 0.8px solid #000; background: #fff;
   }
-  .bl.w { min-width: 34mm; }
   .bl::before { content: attr(data-n); position: absolute; left: 0.6mm; top: -0.4mm; font-size: 7pt; line-height: 1; }
-  .spec td, .spec th { text-align: left; }
-  pre.tight { line-height: 1.3; }
-  .q.last { break-inside: auto; }
+  .row { display: flex; gap: 5mm; align-items: flex-start; }
+  .fc { flex: none; border: 0.6px solid #000; padding: 1.5mm; }
+  .fc svg { display: block; }
+  .body { flex: 1; }
+  .sub { margin: 1.2mm 0; }
+  .ch { margin: 0.5mm 0 0 4mm; }
+  .ch span { display: inline-block; margin-right: 5mm; }
+  .terms td, .terms th { text-align: left; }
+  svg text { font-family: "Yu Gothic", "Hiragino Sans", "Meiryo", sans-serif; fill: #000; }
+  svg .s { fill: #fff; stroke: #000; stroke-width: 1.2; }
+  svg .ln { fill: none; stroke: #000; stroke-width: 1.2; }
   @media screen {
     body { background: #ddd; }
     .page { background: #fff; padding: 10mm 11mm; width: 210mm; min-height: 297mm; margin: 5mm auto; }
@@ -45,122 +51,175 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
 <div class="page">
 
 <header>
-  <h1>テスト 確認問題</h1>
-  <div class="name">組<span></span>番<span></span>名前<span class="long"></span></div>
+  <h1>ホワイトボックステスト 確認問題</h1>
+  <div class="name">学籍番号<span class="long"></span>名前<span class="long"></span></div>
 </header>
 
 <section class="q">
-  <h2>テストするプログラム（Purchase.java）</h2>
-  <table class="spec">
-    <tr><th>小計</th><td>単価 × 数量</td></tr>
-    <tr><th>割引</th><td><b>会員</b> かつ 小計が<b>5000円以上</b> なら 500円、それ以外は 0円</td></tr>
-    <tr><th>支払金額</th><td>小計 − 割引</td></tr>
+  <h2>おぼえておくこと</h2>
+  <table class="terms">
+    <tr><th>命令網羅</th><td>流れ図の<b>すべての命令（四角）</b>を、少なくとも1回は通る</td></tr>
+    <tr><th>分岐網羅（判定条件網羅）</th><td><b>すべての判定（ひし形）</b>で、Yes と No の<b>両方</b>を少なくとも1回は通る</td></tr>
+    <tr><th>条件網羅</th><td>判定の中の<b>1つ1つの条件</b>が、真と偽の<b>両方</b>になる</td></tr>
   </table>
-<pre class="tight">public class Purchase {
-    static int subtotal(int price, int quantity) {   // 小計
-        return price * quantity;
-    }
-    static int discount(int subtotal, boolean member) {   // 割引
-        int d = 0;
-        if (subtotal >= 5000 &amp;&amp; member) {
-            d = 500;
-        }
-        return d;
-    }
-    static int pay(int price, int quantity, boolean member) {   // 支払金額
-        int sub = subtotal(price, quantity);
-        return sub - discount(sub, member);
-    }
-}</pre>
+  <p class="note">テストケース ＝ 入力する値の組（例：X = 1）。「少なくとも何個？」は、<b>いちばん少なくて済む個数</b>を答える。</p>
 </section>
 
+<!-- ===== 問題1 ===== -->
 <section class="q">
-  <h2>問題1　テストの種類</h2>
-  <table>
-    <tr><th>開発の工程</th><th></th><th>対応するテスト</th><th>何を確かめる？</th></tr>
-    <tr><td>要件定義</td><td>↔</td><td><span class="bl" data-n="①"></span> テスト</td><td class="l">利用者が業務で使えるか</td></tr>
-    <tr><td>システム要件定義・設計</td><td>↔</td><td><span class="bl" data-n="②"></span> テスト</td><td class="l">システム全体が要件どおりか</td></tr>
-    <tr><td>ソフトウエア要件定義・設計</td><td>↔</td><td><span class="bl" data-n="③"></span> テスト</td><td class="l">モジュール<b>同士</b>をつないで動くか</td></tr>
-    <tr><td>プログラミング</td><td>↔</td><td><span class="bl" data-n="④"></span> テスト</td><td class="l">モジュール<b>1つ</b>が正しく動くか</td></tr>
-  </table>
-  <p>修正したあと、今まで動いていた部分がこわれていないか確かめるテスト → <span class="bl" data-n="⑤"></span> テスト</p>
+  <h2>問題1　判定が1つ（No 側に命令がない）</h2>
+  <div class="row">
+    <div class="fc">
+      <svg viewBox="0 0 200 250" width="150">
+        <rect class="s" x="70" y="8" width="60" height="24" rx="12"/><text x="100" y="25" font-size="11" text-anchor="middle">開始</text>
+        <line class="ln" x1="100" y1="32" x2="100" y2="49" marker-end="url(#ar)"/>
+        <polygon class="s" points="100,50 155,80 100,110 45,80"/><text x="100" y="85" font-size="12" text-anchor="middle">X &gt; 0</text>
+        <line class="ln" x1="100" y1="110" x2="100" y2="134" marker-end="url(#ar)"/><text x="105" y="127" font-size="10">Yes</text>
+        <rect class="s" x="55" y="135" width="90" height="30"/><text x="100" y="155" font-size="12" text-anchor="middle">X ← X + 1</text>
+        <line class="ln" x1="100" y1="165" x2="100" y2="214" marker-end="url(#ar)"/>
+        <path class="ln" d="M155,80 H180 V190 H102" marker-end="url(#ar)"/><text x="160" y="74" font-size="10">No</text>
+        <rect class="s" x="70" y="215" width="60" height="24" rx="12"/><text x="100" y="232" font-size="11" text-anchor="middle">終了</text>
+      </svg>
+    </div>
+    <div class="body">
+      <p class="sub">1つ目のテストケースとして <b>X = 5</b> を用意した。分岐網羅にするために追加する2つ目のテストケースとして、正しいものはどれか。</p>
+      <p class="ch"><span>ア．X = 1</span><span>イ．X = 3</span><span>ウ．X = 0</span><span>エ．X = 10</span></p>
+      <p class="sub">答え　<span class="bl"></span></p>
+    </div>
+  </div>
 </section>
 
+<!-- ===== 問題2 ===== -->
 <section class="q">
-  <h2>問題2　assert の使い方</h2>
-  <p class="note"><code>assert 条件 : "メッセージ";</code>　条件が true なら合格（何も起きない）、false なら不合格。</p>
-<pre>assert Purchase.subtotal(100, 3) == <span class="bl" data-n="①"></span> : "100円×3個";</pre>
-  <p>assert を有効にして実行するコマンド：　<code>java</code> <span class="bl" data-n="②"></span> <code>PurchaseTest</code></p>
-  <p>条件が false のとき発生して、プログラムが止まるエラー：　<span class="bl w" data-n="③"></span></p>
+  <h2>問題2　判定が2つ（順番に並ぶ）</h2>
+  <div class="row">
+    <div class="fc">
+      <svg viewBox="0 0 200 410" width="150">
+        <rect class="s" x="70" y="8" width="60" height="24" rx="12"/><text x="100" y="25" font-size="11" text-anchor="middle">開始</text>
+        <line class="ln" x1="100" y1="32" x2="100" y2="49" marker-end="url(#ar)"/>
+        <polygon class="s" points="100,50 155,80 100,110 45,80"/><text x="100" y="85" font-size="12" text-anchor="middle">X &gt; 0</text>
+        <line class="ln" x1="100" y1="110" x2="100" y2="134" marker-end="url(#ar)"/><text x="105" y="127" font-size="10">Yes</text>
+        <rect class="s" x="55" y="135" width="90" height="30"/><text x="100" y="155" font-size="12" text-anchor="middle">処理A</text>
+        <line class="ln" x1="100" y1="165" x2="100" y2="209" marker-end="url(#ar)"/>
+        <path class="ln" d="M155,80 H180 V190 H102" marker-end="url(#ar)"/><text x="160" y="74" font-size="10">No</text>
+
+        <polygon class="s" points="100,210 155,240 100,270 45,240"/><text x="100" y="245" font-size="12" text-anchor="middle">Y &gt; 0</text>
+        <line class="ln" x1="100" y1="270" x2="100" y2="294" marker-end="url(#ar)"/><text x="105" y="287" font-size="10">Yes</text>
+        <rect class="s" x="55" y="295" width="90" height="30"/><text x="100" y="315" font-size="12" text-anchor="middle">処理B</text>
+        <line class="ln" x1="100" y1="325" x2="100" y2="374" marker-end="url(#ar)"/>
+        <path class="ln" d="M155,240 H180 V350 H102" marker-end="url(#ar)"/><text x="160" y="234" font-size="10">No</text>
+        <rect class="s" x="70" y="375" width="60" height="24" rx="12"/><text x="100" y="392" font-size="11" text-anchor="middle">終了</text>
+      </svg>
+    </div>
+    <div class="body">
+      <p class="sub">分岐網羅を満たすテストケースの組合せはどれか。</p>
+      <table>
+        <tr><th></th><th>1つ目</th><th>2つ目</th></tr>
+        <tr><td>ア</td><td>X = 1, Y = 1</td><td>X = 1, Y = 0</td></tr>
+        <tr><td>イ</td><td>X = 1, Y = 0</td><td>X = 0, Y = 1</td></tr>
+        <tr><td>ウ</td><td>X = 1, Y = 1</td><td>X = 0, Y = 1</td></tr>
+        <tr><td>エ</td><td>X = 0, Y = 0</td><td>X = 0, Y = 1</td></tr>
+      </table>
+      <p class="sub">答え　<span class="bl"></span></p>
+    </div>
+  </div>
 </section>
 
+<!-- ===== 問題3 ===== -->
 <section class="q">
-  <h2>問題3　同値分割（ブラックボックステスト）</h2>
-  <p class="note">同じ結果になる入力をグループに分け、各グループから<b>代表を1つ</b>選ぶ。</p>
-  <table>
-    <tr><th>グループ</th><th>小計</th><th>会員</th><th>期待値（割引）</th></tr>
-    <tr><td>会員・5000円以上</td><td>8000</td><td>true</td><td><span class="bl" data-n="①"></span></td></tr>
-    <tr><td>会員・5000円未満</td><td><span class="bl" data-n="②"></span></td><td>true</td><td><span class="bl" data-n="③"></span></td></tr>
-    <tr><td>非会員</td><td>8000</td><td><span class="bl" data-n="④"></span></td><td><span class="bl" data-n="⑤"></span></td></tr>
-  </table>
-<pre>assert Purchase.discount(8000, true)  == <span class="bl" data-n="①"></span> : "会員・5000円以上";
-assert Purchase.discount(<span class="bl" data-n="②"></span>, true)  == <span class="bl" data-n="③"></span> : "会員・5000円未満";
-assert Purchase.discount(8000, <span class="bl" data-n="④"></span>) == <span class="bl" data-n="⑤"></span> : "非会員";</pre>
+  <h2>問題3　Yes 側にも No 側にも命令がある</h2>
+  <div class="row">
+    <div class="fc">
+      <svg viewBox="0 0 240 250" width="170">
+        <rect class="s" x="90" y="8" width="60" height="24" rx="12"/><text x="120" y="25" font-size="11" text-anchor="middle">開始</text>
+        <line class="ln" x1="120" y1="32" x2="120" y2="49" marker-end="url(#ar)"/>
+        <polygon class="s" points="120,50 175,80 120,110 65,80"/><text x="120" y="85" font-size="12" text-anchor="middle">X ≧ 10</text>
+        <path class="ln" d="M65,80 H45 V129" marker-end="url(#ar)"/><text x="40" y="74" font-size="10">Yes</text>
+        <path class="ln" d="M175,80 H195 V129" marker-end="url(#ar)"/><text x="182" y="74" font-size="10">No</text>
+        <rect class="s" x="8" y="130" width="74" height="30"/><text x="45" y="150" font-size="12" text-anchor="middle">Y ← 1</text>
+        <rect class="s" x="158" y="130" width="74" height="30"/><text x="195" y="150" font-size="12" text-anchor="middle">Y ← 2</text>
+        <path class="ln" d="M45,160 V185 H195 V160"/>
+        <line class="ln" x1="120" y1="185" x2="120" y2="214" marker-end="url(#ar)"/>
+        <rect class="s" x="90" y="215" width="60" height="24" rx="12"/><text x="120" y="232" font-size="11" text-anchor="middle">終了</text>
+      </svg>
+    </div>
+    <div class="body">
+      <p class="sub">命令網羅でテストするとき、テストケースは<b>少なくとも</b>いくつ必要か。</p>
+      <p class="ch"><span>ア．1</span><span>イ．2</span><span>ウ．3</span><span>エ．4</span></p>
+      <p class="sub">答え　<span class="bl"></span></p>
+    </div>
+  </div>
 </section>
 
+<!-- ===== 問題4 ===== -->
 <section class="q">
-  <h2>問題4　境界値分析（ブラックボックステスト）</h2>
-  <p class="note">バグは<b>さかいめ</b>に多い。さかいめの<b>両側</b>の値をテストする。（会員の場合）</p>
-<pre>      割引 0円       |      割引 500円
-  ... 4998  <span class="bl" data-n="①"></span> | <span class="bl" data-n="②"></span>  5001 ...</pre>
-<pre>assert Purchase.discount(<span class="bl" data-n="①"></span>, true) == 0   : "境界（0円側）";
-assert Purchase.discount(<span class="bl" data-n="②"></span>, true) == 500 : "境界（500円側）";</pre>
-  <p>プログラムの if を、まちがえて <code>subtotal <b>&gt;</b> 5000</code> と書いてしまった。<br>
-  問題3・問題4 のテストのうち、不合格になるのは 小計 <span class="bl" data-n="③"></span> 円 のテスト。</p>
+  <h2>問題4　判定の中に判定がある</h2>
+  <div class="row">
+    <div class="fc">
+      <svg viewBox="0 0 340 330" width="210">
+        <rect class="s" x="90" y="8" width="60" height="24" rx="12"/><text x="120" y="25" font-size="11" text-anchor="middle">開始</text>
+        <line class="ln" x1="120" y1="32" x2="120" y2="49" marker-end="url(#ar)"/>
+        <polygon class="s" points="120,50 175,80 120,110 65,80"/><text x="120" y="85" font-size="12" text-anchor="middle">X &gt; 0</text>
+        <line class="ln" x1="120" y1="110" x2="120" y2="139" marker-end="url(#ar)"/><text x="125" y="128" font-size="10">Yes</text>
+        <path class="ln" d="M175,80 H290 V224" marker-end="url(#ar)"/><text x="180" y="74" font-size="10">No</text>
+
+        <polygon class="s" points="120,140 175,170 120,200 65,170"/><text x="120" y="175" font-size="12" text-anchor="middle">Y &gt; 0</text>
+        <line class="ln" x1="120" y1="200" x2="120" y2="224" marker-end="url(#ar)"/><text x="125" y="217" font-size="10">Yes</text>
+        <path class="ln" d="M175,170 H200 V224" marker-end="url(#ar)"/><text x="180" y="164" font-size="10">No</text>
+
+        <rect class="s" x="80" y="225" width="80" height="30"/><text x="120" y="245" font-size="12" text-anchor="middle">Z ← 2</text>
+        <rect class="s" x="165" y="225" width="80" height="30"/><text x="205" y="245" font-size="12" text-anchor="middle">Z ← 1</text>
+        <rect class="s" x="250" y="225" width="80" height="30"/><text x="290" y="245" font-size="12" text-anchor="middle">Z ← 0</text>
+        <path class="ln" d="M120,255 V280 H290 V255 M205,255 V280"/>
+        <line class="ln" x1="120" y1="280" x2="120" y2="299" marker-end="url(#ar)"/>
+        <rect class="s" x="90" y="300" width="60" height="24" rx="12"/><text x="120" y="317" font-size="11" text-anchor="middle">終了</text>
+      </svg>
+    </div>
+    <div class="body">
+      <p class="sub">分岐網羅でテストするとき、テストケースは<b>少なくとも</b>いくつ必要か。</p>
+      <p class="ch"><span>ア．1</span><span>イ．2</span><span>ウ．3</span><span>エ．4</span></p>
+      <p class="sub">答え　<span class="bl"></span></p>
+    </div>
+  </div>
 </section>
 
+<!-- ===== 問題5 ===== -->
 <section class="q">
-  <h2>問題5　ホワイトボックステスト</h2>
-  <p class="note">プログラムの<b>中身</b>（discount の if）を見てテストケースを作る。</p>
-  <table>
-    <tr><th>網羅の種類</th><th>意味</th></tr>
-    <tr><td>命令網羅</td><td class="l">すべての<b>命令（行）</b>を最低1回は実行する</td></tr>
-    <tr><td>判定条件網羅（分岐網羅）</td><td class="l">if の結果が<b>真・偽の両方</b>になるようにする</td></tr>
-    <tr><td>条件網羅</td><td class="l"><code>&amp;&amp;</code> の<b>1つ1つの条件</b>が真・偽の両方になるようにする</td></tr>
-  </table>
-  <table>
-    <tr><th>網羅</th><th>if の結果</th><th>subtotal &gt;= 5000</th><th>member</th><th>小計</th><th>会員</th></tr>
-    <tr><td>命令網羅（1件）</td><td>真</td><td>真</td><td>真</td><td><span class="bl" data-n="①"></span></td><td><span class="bl" data-n="②"></span></td></tr>
-    <tr><td rowspan="2">分岐網羅（2件）</td><td>真</td><td>真</td><td>真</td><td><span class="bl" data-n="③"></span></td><td><span class="bl" data-n="④"></span></td></tr>
-    <tr><td>偽</td><td>偽</td><td>偽</td><td><span class="bl" data-n="⑤"></span></td><td><span class="bl" data-n="⑥"></span></td></tr>
-    <tr><td rowspan="2">条件網羅（2件）</td><td><span class="bl" data-n="⑦"></span></td><td>真</td><td>偽</td><td><span class="bl" data-n="⑧"></span></td><td>false</td></tr>
-    <tr><td><span class="bl" data-n="⑨"></span></td><td>偽</td><td>真</td><td>3000</td><td><span class="bl" data-n="⑩"></span></td></tr>
-  </table>
-  <p>条件網羅の2件で、<code>d = 500;</code> の行は実行されるか？　<span class="bl w" data-n="⑪"></span></p>
-</section>
-
-<section class="q">
-  <h2>問題6　スタブとドライバ</h2>
-  <p class="note">割引の計算（discount）が<b>まだ完成していない</b>。それでも 支払金額（pay）をテストしたい。</p>
-<pre>// <span class="bl w" data-n="①"></span>：未完成の割引計算の代わり。いつも 500 を返すだけ
-static int discountStub(int subtotal, boolean member) {
-    return <span class="bl" data-n="②"></span>;
-}
-
-static int pay(int price, int quantity, boolean member) {   // テスト対象
-    int sub = price * quantity;
-    return sub - discountStub(sub, member);
-}
-
-// <span class="bl w" data-n="③"></span>：テスト対象を呼び出して結果を確かめる
-public static void main(String[] args) {
-    assert pay(1000, 3, true) == <span class="bl" data-n="④"></span> : "1000円×3個";
-}</pre>
-  <p>上位のモジュールから順につなぐ方法（スタブを使う）：　<span class="bl w" data-n="⑤"></span> テスト<br>
-  下位のモジュールから順につなぐ方法（ドライバを使う）：　<span class="bl w" data-n="⑥"></span> テスト</p>
+  <h2>問題5　条件が2つある判定（かつ）</h2>
+  <div class="row">
+    <div class="fc">
+      <svg viewBox="0 0 220 250" width="160">
+        <rect class="s" x="80" y="8" width="60" height="24" rx="12"/><text x="110" y="25" font-size="11" text-anchor="middle">開始</text>
+        <line class="ln" x1="110" y1="32" x2="110" y2="49" marker-end="url(#ar)"/>
+        <polygon class="s" points="110,50 190,80 110,110 30,80"/><text x="110" y="85" font-size="11" text-anchor="middle">X &gt; 0 かつ Y &gt; 0</text>
+        <line class="ln" x1="110" y1="110" x2="110" y2="134" marker-end="url(#ar)"/><text x="115" y="127" font-size="10">Yes</text>
+        <rect class="s" x="65" y="135" width="90" height="30"/><text x="110" y="155" font-size="12" text-anchor="middle">Z ← 1</text>
+        <line class="ln" x1="110" y1="165" x2="110" y2="214" marker-end="url(#ar)"/>
+        <path class="ln" d="M190,80 H208 V190 H112" marker-end="url(#ar)"/><text x="190" y="72" font-size="10">No</text>
+        <rect class="s" x="80" y="215" width="60" height="24" rx="12"/><text x="110" y="232" font-size="11" text-anchor="middle">終了</text>
+      </svg>
+    </div>
+    <div class="body">
+      <p>次の2つのテストケースでテストした。</p>
+      <table>
+        <tr><th></th><th>X</th><th>Y</th></tr>
+        <tr><td>1つ目</td><td>1</td><td>0</td></tr>
+        <tr><td>2つ目</td><td>0</td><td>1</td></tr>
+      </table>
+      <p class="sub">この2つのテストケースが満たしているものはどれか。</p>
+      <p class="ch"><span>ア．命令網羅</span><span>イ．分岐網羅</span><span>ウ．条件網羅</span><span>エ．どれも満たさない</span></p>
+      <p class="sub">答え　<span class="bl"></span></p>
+    </div>
+  </div>
 </section>
 
 </div>

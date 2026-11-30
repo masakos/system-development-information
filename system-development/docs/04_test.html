@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テスト</title>
+<style>
+  :root {
+    --ink: #222;
+    --sub: #666;
+    --line: #888;
+    --bg: #fafafa;
+    --target: #2e7d32;     /* テスト対象 */
+    --target-bg: #e8f5e9;
+    --dummy: #e65100;      /* 代わりのモジュール */
+    --dummy-bg: #fff3e0;
+    --todo: #9e9e9e;       /* 未完成 */
+    --a: #1565c0;          /* ケース① */
+    --b: #e65100;          /* ケース② */
+    --dev: #1565c0;
+    --dev-bg: #e3f2fd;
+    --test: #6a1b9a;
+    --test-bg: #f3e5f5;
+  }
+  body {
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    color: var(--ink);
+    line-height: 1.8;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    background: #fff;
+  }
+  h1 { font-size: 1.8em; border-bottom: 3px solid var(--ink); padding-bottom: 4px; }
+  h2 { font-size: 1.35em; margin-top: 2.4em; border-left: 6px solid var(--dev); padding-left: 10px; }
+  h3 { font-size: 1.1em; margin-top: 1.8em; }
+  .lead { font-size: 1.05em; }
+  .point { background: #fffde7; border-left: 5px solid #fbc02d; padding: 8px 14px; margin: 14px 0; }
+  .note { color: var(--sub); font-size: .92em; }
+  table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  code, pre { font-family: Consolas, "Courier New", monospace; }
+  code { background: #f2f2f2; padding: 1px 5px; border-radius: 3px; }
+  pre { background: #263238; color: #eceff1; padding: 12px 16px; border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+  pre .c { color: #90a4ae; }
+  .fig { background: var(--bg); border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin: 14px 0; text-align: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  .fig figcaption { font-size: .9em; color: var(--sub); margin-top: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .card { min-width: 0; border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; background: #fff; }
+  .card h3 { margin-top: 0; }
+  .card table { font-size: .85em; }
+  .card th, .card td { padding: 4px 6px; white-space: nowrap; }
+  .card pre { font-size: .85em; }
+  .tag { display: inline-block; font-size: .8em; padding: 0 8px; border-radius: 10px; color: #fff; margin-right: 4px; }
+  .tag.a { background: var(--a); }
+  .tag.b { background: var(--b); }
+  .ok { color: var(--target); font-weight: bold; }
+  .ng { color: #c62828; font-weight: bold; }
+
+  /* SVG 共通 */
+  svg text { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; fill: var(--ink); }
+  .edge { stroke: var(--line); stroke-width: 2; fill: none; }
+  .edge-a { stroke: var(--a); stroke-width: 4; fill: none; }
+  .edge-b { stroke: var(--b); stroke-width: 4; fill: none; }
+  .edge-ab { stroke: #455a64; stroke-width: 4; fill: none; }
+  .node { fill: #fff; stroke: #555; stroke-width: 1.5; }
+  .node-hit { fill: #e3f2fd; stroke: var(--a); stroke-width: 2; }
+  .term { fill: #eceff1; stroke: #555; stroke-width: 1.5; }
+  .dia { fill: #fffde7; stroke: #f9a825; stroke-width: 2; }
+</style>
+</head>
+<body>
+
+<!-- 矢印の形（全図で共通） -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e65100"/></marker>
+    <marker id="arrAB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#455a64"/></marker>
+    <marker id="arrDev" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+    <marker id="arrTest" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a1b9a"/></marker>
+  </defs>
+</svg>
+
+<h1>テスト</h1>
+
+<p class="lead"><strong>テスト</strong>とは、プログラムが<strong>仕様どおりに動くか</strong>を確かめる作業です。</p>
+<div class="point">ポイント：<strong>期待値（こうなるはず）</strong>と<strong>実際の結果</strong>を比べる。同じなら合格、ちがえば不具合（バグ）。</div>
+
+<p>このページでは、演習プログラム <code>Purchase.java</code> の仕様を例に使います。</p>
+<table>
+  <tr><th>項目</th><th>計算</th></tr>
+  <tr><td>小計</td><td>単価 × 数量</td></tr>
+  <tr><td>割引</td><td><strong>会員</strong> かつ <strong>小計が5000円以上</strong> なら 500円、それ以外は 0円</td></tr>
+  <tr><td>支払金額</td><td>小計 − 割引</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>1. テストの種類（V字モデル）</h2>
+
+<p>開発は<strong>上から下へ</strong>（大まかな決めごと → 細かいプログラム）進みます。
+テストは逆に<strong>下から上へ</strong>（小さな部品 → システム全体）進み、
+<strong>同じ高さの工程で決めたことを確かめます</strong>。形が「V」なので <strong>V字モデル</strong> といいます。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 780 400" width="780">
+  <!-- 見出し -->
+  <text x="110" y="24" font-size="15" font-weight="bold" fill="#1565c0" text-anchor="middle">開発（上 → 下）</text>
+  <text x="670" y="24" font-size="15" font-weight="bold" fill="#6a1b9a" text-anchor="middle">テスト（下 → 上）</text>
+
+  <!-- 開発の工程（左） -->
+  <g font-size="15" text-anchor="middle">
+    <rect x="20"  y="45"  width="170" height="46" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="105" y="74">要件定義</text>
+    <rect x="80"  y="130" width="170" height="46" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="165" y="159">外部設計</text>
+    <rect x="140" y="215" width="170" height="46" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="225" y="244">内部設計</text>
+    <rect x="200" y="300" width="170" height="46" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="285" y="329">プログラミング</text>
+
+    <!-- テスト（右） -->
+    <rect x="590" y="45"  width="170" height="46" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+    <text x="675" y="74">運用（受入れ）テスト</text>
+    <rect x="530" y="130" width="170" height="46" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+    <text x="615" y="159">システムテスト</text>
+    <rect x="470" y="215" width="170" height="46" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+    <text x="555" y="244">結合テスト</text>
+    <rect x="410" y="300" width="170" height="46" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+    <text x="495" y="329">単体テスト</text>
+  </g>
+
+  <!-- 開発の流れ（下向き） -->
+  <g stroke="#1565c0" stroke-width="3" fill="none" marker-end="url(#arrDev)">
+    <line x1="80"  y1="91"  x2="130" y2="128"/>
+    <line x1="140" y1="176" x2="190" y2="213"/>
+    <line x1="200" y1="261" x2="250" y2="298"/>
+  </g>
+  <!-- 底：プログラミング → 単体テスト -->
+  <line x1="370" y1="323" x2="407" y2="323" stroke="#455a64" stroke-width="3" marker-end="url(#arr)"/>
+  <!-- テストの流れ（上向き） -->
+  <g stroke="#6a1b9a" stroke-width="3" fill="none" marker-end="url(#arrTest)">
+    <line x1="530" y1="300" x2="580" y2="263"/>
+    <line x1="590" y1="215" x2="640" y2="178"/>
+    <line x1="650" y1="130" x2="700" y2="93"/>
+  </g>
+
+  <!-- 対応関係（点線） -->
+  <g stroke="#999" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#arr)" marker-start="url(#arr)">
+    <line x1="194" y1="68"  x2="586" y2="68"/>
+    <line x1="254" y1="153" x2="526" y2="153"/>
+    <line x1="314" y1="238" x2="466" y2="238"/>
+  </g>
+  <g font-size="13" fill="#555" text-anchor="middle">
+    <text x="390" y="60">利用者が業務で使えるか</text>
+    <text x="390" y="145">システム全体が要件どおりか</text>
+    <text x="390" y="230">モジュール同士がつながるか</text>
+    <text x="390" y="375">モジュール1つが正しく動くか</text>
+  </g>
+  <line x1="390" y1="347" x2="390" y2="360" stroke="#999" stroke-width="2" stroke-dasharray="3 3"/>
+</svg>
+<figcaption>左の工程で決めたことを、同じ高さの右のテストで確かめる</figcaption>
+</figure>
+
+<table>
+  <tr><th>開発の工程</th><th></th><th>対応するテスト</th><th>確かめること</th><th>だれが</th></tr>
+  <tr><td>要件定義</td><td>↔</td><td>運用（受入れ）テスト</td><td>利用者が業務で使えるか</td><td>利用者（発注者）</td></tr>
+  <tr><td>外部設計</td><td>↔</td><td>システムテスト</td><td>システム全体が要件どおりか（性能なども）</td><td>開発者</td></tr>
+  <tr><td>内部設計</td><td>↔</td><td>結合テスト</td><td>モジュール同士をつないで動くか</td><td>開発者</td></tr>
+  <tr><td>プログラミング</td><td>↔</td><td>単体テスト</td><td>モジュール1つが正しく動くか</td><td>開発者</td></tr>
+</table>
+
+<h3>外部設計と内部設計とは？</h3>
+
+<p>V字モデルの「外部設計」「内部設計」は、<a href="01_system-dev.md">システム開発の工程</a>で学んだ
+①〜④の工程を、<strong>だれから見た設計か</strong>で大きく2つに分けた呼び方です。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 780 330" width="780">
+  <text x="130" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="#555">V字モデルの呼び方</text>
+  <text x="560" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="#555">システム開発の工程（01で学んだ名前）</text>
+
+  <!-- 右：01の工程 -->
+  <g font-size="14">
+    <rect x="400" y="40"  width="320" height="46" rx="6" fill="#2563eb"/>
+    <text x="560" y="60" text-anchor="middle" fill="#fff" font-weight="bold">① システム要件定義</text>
+    <text x="560" y="78" text-anchor="middle" fill="#fff" font-size="12">システム全体で何を実現するか</text>
+
+    <rect x="400" y="100" width="320" height="46" rx="6" fill="#0d9488"/>
+    <text x="560" y="120" text-anchor="middle" fill="#fff" font-weight="bold">② システム方式設計</text>
+    <text x="560" y="138" text-anchor="middle" fill="#fff" font-size="12">何を使って実現するか（ハード・ソフト・人の作業）</text>
+
+    <rect x="400" y="160" width="320" height="46" rx="6" fill="#0d9488"/>
+    <text x="560" y="180" text-anchor="middle" fill="#fff" font-weight="bold">③ ソフトウェア要件定義</text>
+    <text x="560" y="198" text-anchor="middle" fill="#fff" font-size="12">ソフトウェアに何をさせるか（画面・帳票・データ）</text>
+
+    <rect x="400" y="220" width="320" height="46" rx="6" fill="#d97706"/>
+    <text x="560" y="240" text-anchor="middle" fill="#fff" font-weight="bold">④ ソフトウェア設計</text>
+    <text x="560" y="258" text-anchor="middle" fill="#fff" font-size="12">どんな構造・仕組みで作るか（モジュール分割など）</text>
+
+    <rect x="400" y="280" width="320" height="36" rx="6" fill="#eceff1" stroke="#90a4ae"/>
+    <text x="560" y="303" text-anchor="middle">プログラミング</text>
+  </g>
+
+  <!-- 左：V字の呼び方 -->
+  <g font-size="15" text-anchor="middle">
+    <rect x="40" y="40" width="180" height="46" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="130" y="68">要件定義</text>
+    <rect x="40" y="100" width="180" height="106" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="130" y="148">外部設計</text>
+    <text x="130" y="170" font-size="12" fill="#555">（基本設計）</text>
+    <rect x="40" y="220" width="180" height="46" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="130" y="241">内部設計</text>
+    <text x="130" y="258" font-size="12" fill="#555">（詳細設計）</text>
+    <rect x="40" y="280" width="180" height="36" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <text x="130" y="303">プログラミング</text>
+  </g>
+
+  <!-- 対応の線 -->
+  <g stroke="#999" stroke-width="2" stroke-dasharray="5 4" fill="none">
+    <line x1="220" y1="63" x2="398" y2="63"/>
+    <path d="M220,153 H300 M300,123 V183 M300,123 H398 M300,183 H398"/>
+    <line x1="220" y1="243" x2="398" y2="243"/>
+    <line x1="220" y1="298" x2="398" y2="298"/>
+  </g>
+  <text x="300" y="112" font-size="12" text-anchor="middle" fill="#555">②＋③</text>
+</svg>
+<figcaption>だいたいの対応です。どこで区切るかは、教科書や開発現場によって少しちがいます。</figcaption>
+</figure>
+
+<div class="grid2">
+  <div class="card">
+    <h3 style="color:#1565c0">外部設計 ＝ 利用者から<strong>見える</strong>部分を決める</h3>
+    <ul>
+      <li>どんな<strong>画面・帳票</strong>にするか</li>
+      <li>何を<strong>入力</strong>して、何が<strong>出力</strong>されるか</li>
+      <li>どんな<strong>データ</strong>をあつかうか</li>
+      <li>ハード・ソフト・人の作業の分担（システム方式設計）</li>
+    </ul>
+    <p class="note">利用者（お客さん）といっしょに確認しながら決める。</p>
+    <p><strong>例：</strong>「単価・数量・会員かどうか」を入力すると「支払金額」が表示される。
+    会員で5000円以上なら500円引き。</p>
+  </div>
+  <div class="card">
+    <h3 style="color:#d97706">内部設計 ＝ 利用者から<strong>見えない</strong>中の仕組みを決める</h3>
+    <ul>
+      <li>プログラムを<strong>どのモジュールに分けるか</strong></li>
+      <li>モジュール同士が<strong>どう呼び合うか</strong>（引数・戻り値）</li>
+      <li>各モジュールの<strong>処理の手順</strong></li>
+    </ul>
+    <p class="note">開発者の視点で決める。利用者は気にしなくてよい部分。</p>
+    <p><strong>例：</strong><code>pay()</code> が <code>subtotal()</code> と <code>discount()</code> を呼び出す、という分け方。</p>
+  </div>
+</div>
+
+<p>だから V字モデルでは、
+<strong>外部設計（見える部分）→ システムテスト</strong>でシステム全体を外から確かめ、
+<strong>内部設計（モジュールの分け方）→ 結合テスト</strong>でモジュール同士のつながりを確かめる、という対応になります。</p>
+
+<div class="point">修正したあとに、<strong>今まで動いていた部分がこわれていないか</strong>確かめる → <strong>回帰（リグレッション）テスト</strong></div>
+
+<!-- ============================================================ -->
+<h2>2. テストケースの作り方</h2>
+
+<p>テストケース ＝「どんな入力で、どんな結果を期待するか」の組。作り方は大きく2つあります。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 760 170" width="760">
+  <!-- ブラックボックス -->
+  <g>
+    <text x="190" y="22" font-size="16" font-weight="bold" text-anchor="middle">ブラックボックステスト</text>
+    <rect x="130" y="45" width="120" height="80" rx="6" fill="#263238"/>
+    <text x="190" y="92" font-size="28" text-anchor="middle" fill="#fff">?</text>
+    <line x1="40" y1="85" x2="126" y2="85" class="edge" marker-end="url(#arr)"/>
+    <line x1="254" y1="85" x2="340" y2="85" class="edge" marker-end="url(#arr)"/>
+    <text x="70" y="75" font-size="14" text-anchor="middle">入力</text>
+    <text x="305" y="75" font-size="14" text-anchor="middle">出力</text>
+    <text x="190" y="155" font-size="13" text-anchor="middle" fill="#555">中身は見ない。仕様（入力と出力）だけで考える</text>
+  </g>
+  <!-- ホワイトボックス -->
+  <g>
+    <text x="570" y="22" font-size="16" font-weight="bold" text-anchor="middle">ホワイトボックステスト</text>
+    <rect x="510" y="45" width="120" height="80" rx="6" fill="#fff" stroke="#263238" stroke-width="2"/>
+    <polygon points="570,55 595,72 570,89 545,72" fill="#fffde7" stroke="#f9a825" stroke-width="1.5"/>
+    <line x1="570" y1="89" x2="570" y2="112" stroke="#555" stroke-width="1.5"/>
+    <rect x="550" y="104" width="40" height="14" fill="#fff" stroke="#555" stroke-width="1.2"/>
+    <line x1="595" y1="72" x2="615" y2="72" stroke="#555" stroke-width="1.5"/>
+    <line x1="615" y1="72" x2="615" y2="111" stroke="#555" stroke-width="1.5"/>
+    <line x1="420" y1="85" x2="506" y2="85" class="edge" marker-end="url(#arr)"/>
+    <line x1="634" y1="85" x2="720" y2="85" class="edge" marker-end="url(#arr)"/>
+    <text x="450" y="75" font-size="14" text-anchor="middle">入力</text>
+    <text x="685" y="75" font-size="14" text-anchor="middle">出力</text>
+    <text x="570" y="155" font-size="13" text-anchor="middle" fill="#555">中身（処理の流れ）を見て、通る道すじを考える</text>
+  </g>
+</svg>
+</figure>
+
+<h3>2-1. ブラックボックステスト：同値分割と境界値分析</h3>
+<p>例：会員の割引。「小計が <strong>5000円以上</strong> なら割引」</p>
+
+<figure class="fig">
+<svg viewBox="0 0 760 210" width="760">
+  <!-- グループの帯 -->
+  <rect x="40"  y="40" width="360" height="40" fill="#eceff1" stroke="#90a4ae"/>
+  <rect x="400" y="40" width="330" height="40" fill="#e8f5e9" stroke="#66bb6a"/>
+  <text x="220" y="66" font-size="15" text-anchor="middle">5000円未満 → 割引 0円</text>
+  <text x="565" y="66" font-size="15" text-anchor="middle">5000円以上 → 割引 500円</text>
+
+  <!-- 数直線 -->
+  <line x1="30" y1="120" x2="740" y2="120" stroke="#333" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="745" y="145" font-size="12" text-anchor="end" fill="#555">小計（円）</text>
+  <line x1="400" y1="30" x2="400" y2="130" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="400" y="22" font-size="13" text-anchor="middle" fill="#c62828">ここで結果が切り替わる</text>
+
+  <!-- 同値分割の代表値 -->
+  <circle cx="220" cy="120" r="7" fill="#1565c0"/>
+  <text x="220" y="150" font-size="14" text-anchor="middle" fill="#1565c0">3000</text>
+  <circle cx="600" cy="120" r="7" fill="#1565c0"/>
+  <text x="600" y="150" font-size="14" text-anchor="middle" fill="#1565c0">7000</text>
+
+  <!-- 境界値 -->
+  <circle cx="380" cy="120" r="7" fill="#e65100"/>
+  <text x="372" y="150" font-size="14" text-anchor="middle" fill="#e65100">4999</text>
+  <circle cx="400" cy="120" r="7" fill="#e65100"/>
+  <text x="420" y="150" font-size="14" text-anchor="middle" fill="#e65100">5000</text>
+
+  <!-- 凡例 -->
+  <circle cx="200" cy="185" r="7" fill="#1565c0"/>
+  <text x="214" y="190" font-size="13">同値分割の代表値（各グループから1つ）</text>
+  <circle cx="480" cy="185" r="7" fill="#e65100"/>
+  <text x="494" y="190" font-size="13">境界値（切り替わる値と、その前後）</text>
+</svg>
+</figure>
+
+<table>
+  <tr><th>技法</th><th>考え方</th><th>この例のテストデータ</th></tr>
+  <tr><td><strong>同値分割</strong></td><td>同じ結果になる入力をグループに分け、各グループから<strong>代表値</strong>を1つ選ぶ</td><td>3000（割引なし）、7000（割引あり）</td></tr>
+  <tr><td><strong>境界値分析</strong></td><td>条件が切り替わる<strong>境目の値とその前後</strong>を選ぶ。<br>（<code>&gt;=</code> を <code>&gt;</code> とまちがえる、などのミスが見つかる）</td><td>4999（割引なし）、5000（割引あり）</td></tr>
+</table>
+
+<h3>2-2. ホワイトボックステスト：命令網羅・分岐網羅・条件網羅</h3>
+
+<p>テスト対象は、割引を求めるこのメソッドです。</p>
+<pre><span class="c">// 割引額を求める</span>
+static int discount(int subtotal, boolean member) {
+    int d = 0;
+    if (subtotal &gt;= 5000 &amp;&amp; member) {   <span class="c">// 条件A：subtotal &gt;= 5000　条件B：member</span>
+        d = 500;
+    }
+    return d;
+}</pre>
+
+<p>これを流れ図にすると、次の3つの図になります。<strong>色のついた線</strong>が、テストケースで通る道すじです。</p>
+
+<div class="grid3">
+
+  <!-- 命令網羅 -->
+  <div class="card">
+    <h3>命令網羅</h3>
+    <p><strong>すべての命令（四角）を1回以上</strong>通す。</p>
+    <div class="fig" style="margin:6px 0;padding:6px">
+    <svg viewBox="0 0 280 420" width="260">
+      <rect class="term" x="80" y="10" width="120" height="34" rx="17"/><text x="140" y="32" font-size="14" text-anchor="middle">開始</text>
+      <rect class="node-hit" x="70" y="70" width="140" height="36"/><text x="140" y="93" font-size="14" text-anchor="middle">d ← 0</text>
+      <polygon class="dia" points="140,130 232,175 140,220 48,175"/>
+      <text x="140" y="171" font-size="13" text-anchor="middle">小計 ≥ 5000</text>
+      <text x="140" y="190" font-size="13" text-anchor="middle">かつ 会員</text>
+      <rect class="node-hit" x="70" y="250" width="140" height="36"/><text x="140" y="273" font-size="14" text-anchor="middle">d ← 500</text>
+      <rect class="node-hit" x="70" y="315" width="140" height="36"/><text x="140" y="338" font-size="14" text-anchor="middle">d を返す</text>
+      <rect class="term" x="80" y="375" width="120" height="34" rx="17"/><text x="140" y="397" font-size="14" text-anchor="middle">終了</text>
+
+      <line class="edge-a" x1="140" y1="44" x2="140" y2="68" marker-end="url(#arrA)"/>
+      <line class="edge-a" x1="140" y1="106" x2="140" y2="128" marker-end="url(#arrA)"/>
+      <line class="edge-a" x1="140" y1="220" x2="140" y2="248" marker-end="url(#arrA)"/>
+      <line class="edge-a" x1="140" y1="286" x2="140" y2="313" marker-end="url(#arrA)"/>
+      <path class="edge" d="M232,175 H262 V333 H212" marker-end="url(#arr)"/>
+      <line class="edge-a" x1="140" y1="351" x2="140" y2="373" marker-end="url(#arrA)"/>
+      <text x="150" y="240" font-size="12" fill="#555">Yes</text>
+      <text x="240" y="167" font-size="12" fill="#555">No</text>
+    </svg>
+    </div>
+    <table>
+      <tr><th></th><th>小計</th><th>会員?</th><th>期待値</th></tr>
+      <tr><td><span class="tag a">①</span></td><td>6000</td><td>○</td><td>500</td></tr>
+    </table>
+    <p class="note">①だけで、四角3つを全部通る。<br>でも No の線は一度も通らない。</p>
+  </div>
+
+  <!-- 分岐網羅 -->
+  <div class="card">
+    <h3>分岐網羅</h3>
+    <p>ひし形の <strong>Yes と No の両方</strong>を通す。</p>
+    <div class="fig" style="margin:6px 0;padding:6px">
+    <svg viewBox="0 0 280 420" width="260">
+      <rect class="term" x="80" y="10" width="120" height="34" rx="17"/><text x="140" y="32" font-size="14" text-anchor="middle">開始</text>
+      <rect class="node" x="70" y="70" width="140" height="36"/><text x="140" y="93" font-size="14" text-anchor="middle">d ← 0</text>
+      <polygon class="dia" points="140,130 232,175 140,220 48,175"/>
+      <text x="140" y="171" font-size="13" text-anchor="middle">小計 ≥ 5000</text>
+      <text x="140" y="190" font-size="13" text-anchor="middle">かつ 会員</text>
+      <rect class="node" x="70" y="250" width="140" height="36"/><text x="140" y="273" font-size="14" text-anchor="middle">d ← 500</text>
+      <rect class="node" x="70" y="315" width="140" height="36"/><text x="140" y="338" font-size="14" text-anchor="middle">d を返す</text>
+      <rect class="term" x="80" y="375" width="120" height="34" rx="17"/><text x="140" y="397" font-size="14" text-anchor="middle">終了</text>
+
+      <line class="edge-ab" x1="140" y1="44" x2="140" y2="68" marker-end="url(#arrAB)"/>
+      <line class="edge-ab" x1="140" y1="106" x2="140" y2="128" marker-end="url(#arrAB)"/>
+      <line class="edge-a" x1="140" y1="220" x2="140" y2="248" marker-end="url(#arrA)"/>
+      <line class="edge-a" x1="140" y1="286" x2="140" y2="313" marker-end="url(#arrA)"/>
+      <path class="edge-b" d="M232,175 H262 V333 H213" marker-end="url(#arrB)"/>
+      <line class="edge-ab" x1="140" y1="351" x2="140" y2="373" marker-end="url(#arrAB)"/>
+      <text x="150" y="240" font-size="12" fill="#1565c0" font-weight="bold">Yes ①</text>
+      <text x="236" y="167" font-size="12" fill="#e65100" font-weight="bold">No ②</text>
+    </svg>
+    </div>
+    <table>
+      <tr><th></th><th>小計</th><th>会員?</th><th>期待値</th></tr>
+      <tr><td><span class="tag a">①</span></td><td>6000</td><td>○</td><td>500</td></tr>
+      <tr><td><span class="tag b">②</span></td><td>3000</td><td>○</td><td>0</td></tr>
+    </table>
+    <p class="note">灰色の線は①②どちらも通る部分。<br>①で Yes、②で No を通る。</p>
+  </div>
+
+  <!-- 条件網羅 -->
+  <div class="card">
+    <h3>条件網羅</h3>
+    <p>条件A・B の<strong>それぞれ</strong>を、真と偽の両方にする。</p>
+    <div class="fig" style="margin:6px 0;padding:6px">
+    <svg viewBox="0 0 280 420" width="260">
+      <rect class="term" x="80" y="10" width="120" height="34" rx="17"/><text x="140" y="32" font-size="14" text-anchor="middle">開始</text>
+      <rect class="node" x="70" y="70" width="140" height="36"/><text x="140" y="93" font-size="14" text-anchor="middle">d ← 0</text>
+      <polygon class="dia" points="140,130 232,175 140,220 48,175"/>
+      <text x="140" y="171" font-size="13" text-anchor="middle"><tspan fill="#c62828" font-weight="bold">A</tspan> 小計 ≥ 5000</text>
+      <text x="140" y="190" font-size="13" text-anchor="middle">かつ <tspan fill="#c62828" font-weight="bold">B</tspan> 会員</text>
+      <rect class="node" x="70" y="250" width="140" height="36"/><text x="140" y="273" font-size="14" text-anchor="middle">d ← 500</text>
+      <rect class="node" x="70" y="315" width="140" height="36"/><text x="140" y="338" font-size="14" text-anchor="middle">d を返す</text>
+      <rect class="term" x="80" y="375" width="120" height="34" rx="17"/><text x="140" y="397" font-size="14" text-anchor="middle">終了</text>
+
+      <line class="edge-ab" x1="140" y1="44" x2="140" y2="68" marker-end="url(#arrAB)"/>
+      <line class="edge-ab" x1="140" y1="106" x2="140" y2="128" marker-end="url(#arrAB)"/>
+      <line class="edge" x1="140" y1="220" x2="140" y2="248" marker-end="url(#arr)"/>
+      <line class="edge" x1="140" y1="286" x2="140" y2="313" marker-end="url(#arr)"/>
+      <path class="edge-ab" d="M232,175 H262 V333 H213" marker-end="url(#arrAB)"/>
+      <line class="edge-ab" x1="140" y1="351" x2="140" y2="373" marker-end="url(#arrAB)"/>
+      <text x="150" y="240" font-size="12" fill="#555">Yes</text>
+      <text x="230" y="167" font-size="12" fill="#455a64" font-weight="bold">No ①②</text>
+    </svg>
+    </div>
+    <table>
+      <tr><th></th><th>小計</th><th>会員?</th><th>A</th><th>B</th><th>期待値</th></tr>
+      <tr><td><span class="tag a">①</span></td><td>6000</td><td>×</td><td class="ok">真</td><td class="ng">偽</td><td>0</td></tr>
+      <tr><td><span class="tag b">②</span></td><td>3000</td><td>○</td><td class="ng">偽</td><td class="ok">真</td><td>0</td></tr>
+    </table>
+    <p class="note">A も B も、真・偽の両方が出たので条件網羅はOK。<br>
+    でも①②とも No に進むので、<strong>Yes を通っていない</strong>（分岐網羅にはならない）。</p>
+  </div>
+</div>
+
+<table>
+  <tr><th>網羅</th><th>何をすべて通す？</th><th>この例で必要なケース数</th></tr>
+  <tr><td>命令網羅</td><td>すべての命令（四角）</td><td>1（①）</td></tr>
+  <tr><td>分岐網羅</td><td>すべての分岐の Yes / No</td><td>2（①②）</td></tr>
+  <tr><td>条件網羅</td><td>すべての条件の 真 / 偽</td><td>2（①②）</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>3. スタブとドライバ</h2>
+
+<p>テストしたいモジュールがあっても、<strong>つながる相手がまだ完成していない</strong>ことがあります。
+そのときに使う「<strong>代わりのモジュール</strong>」がスタブとドライバです。</p>
+
+<p>
+  <span style="display:inline-block;width:14px;height:14px;background:var(--target-bg);border:2px solid var(--target);vertical-align:middle"></span> テスト対象
+  <span style="display:inline-block;width:14px;height:14px;background:var(--dummy-bg);border:2px solid var(--dummy);vertical-align:middle"></span> 代わりのモジュール
+  <span style="display:inline-block;width:14px;height:14px;background:#fff;border:2px dashed var(--todo);vertical-align:middle"></span> 未完成
+</p>
+
+<div class="grid2">
+
+  <!-- スタブ -->
+  <div class="card">
+    <h3>スタブ ＝ <span style="color:var(--dummy)">呼ばれる側（下位）</span>の代わり</h3>
+    <div class="fig" style="margin:6px 0">
+    <svg viewBox="0 0 400 300" width="400">
+      <text x="100" y="22" font-size="14" text-anchor="middle" fill="#555">本来の形</text>
+      <text x="300" y="22" font-size="14" text-anchor="middle" fill="#555">テストのとき</text>
+      <line x1="200" y1="35" x2="200" y2="290" stroke="#ddd" stroke-width="1.5"/>
+
+      <!-- 本来 -->
+      <rect x="25" y="45" width="150" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+      <text x="100" y="69" font-size="14" text-anchor="middle">支払金額</text>
+      <text x="100" y="89" font-size="12" text-anchor="middle" fill="#555">pay()（上位）</text>
+      <line x1="100" y1="101" x2="100" y2="168" class="edge" marker-end="url(#arr)"/>
+      <text x="108" y="140" font-size="12" fill="#555">呼ぶ</text>
+      <rect x="25" y="172" width="150" height="56" rx="6" fill="#fff" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="100" y="196" font-size="14" text-anchor="middle" fill="#9e9e9e">割引計算</text>
+      <text x="100" y="216" font-size="12" text-anchor="middle" fill="#9e9e9e">discount()（下位）</text>
+      <text x="100" y="252" font-size="13" text-anchor="middle" fill="#c62828">まだ完成していない…</text>
+
+      <!-- テスト時 -->
+      <rect x="225" y="45" width="150" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+      <text x="300" y="69" font-size="14" text-anchor="middle">支払金額</text>
+      <text x="300" y="89" font-size="12" text-anchor="middle" fill="#555">テスト対象</text>
+      <line x1="300" y1="101" x2="300" y2="168" class="edge" marker-end="url(#arr)"/>
+      <text x="308" y="140" font-size="12" fill="#555">呼ぶ</text>
+      <rect x="225" y="172" width="150" height="56" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+      <text x="300" y="196" font-size="14" text-anchor="middle" font-weight="bold" fill="#e65100">スタブ</text>
+      <text x="300" y="216" font-size="12" text-anchor="middle">いつも 500 を返すだけ</text>
+      <text x="300" y="252" font-size="13" text-anchor="middle" fill="#2e7d32">仮の部品で代用！</text>
+    </svg>
+    </div>
+    <p><strong>上から順に</strong>作ってテストする（<strong>トップダウンテスト</strong>）と、下の部品がまだない → スタブを使う。</p>
+<pre><span class="c">// スタブ：未完成の「割引計算」の代わり</span>
+static int discountStub(int subtotal, boolean member) {
+    return 500;   <span class="c">// 決まった値を返すだけ</span>
+}</pre>
+  </div>
+
+  <!-- ドライバ -->
+  <div class="card">
+    <h3>ドライバ ＝ <span style="color:var(--dummy)">呼び出す側（上位）</span>の代わり</h3>
+    <div class="fig" style="margin:6px 0">
+    <svg viewBox="0 0 400 300" width="400">
+      <text x="100" y="22" font-size="14" text-anchor="middle" fill="#555">本来の形</text>
+      <text x="300" y="22" font-size="14" text-anchor="middle" fill="#555">テストのとき</text>
+      <line x1="200" y1="35" x2="200" y2="290" stroke="#ddd" stroke-width="1.5"/>
+
+      <!-- 本来 -->
+      <rect x="25" y="45" width="150" height="56" rx="6" fill="#fff" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="100" y="69" font-size="14" text-anchor="middle" fill="#9e9e9e">支払金額</text>
+      <text x="100" y="89" font-size="12" text-anchor="middle" fill="#9e9e9e">pay()（上位）</text>
+      <line x1="100" y1="101" x2="100" y2="168" class="edge" marker-end="url(#arr)"/>
+      <text x="108" y="140" font-size="12" fill="#555">呼ぶ</text>
+      <rect x="25" y="172" width="150" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+      <text x="100" y="196" font-size="14" text-anchor="middle">割引計算</text>
+      <text x="100" y="216" font-size="12" text-anchor="middle" fill="#555">discount()（下位）</text>
+      <text x="100" y="252" font-size="13" text-anchor="middle" fill="#c62828">上がまだ完成していない…</text>
+
+      <!-- テスト時 -->
+      <rect x="225" y="45" width="150" height="56" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+      <text x="300" y="69" font-size="14" text-anchor="middle" font-weight="bold" fill="#e65100">ドライバ</text>
+      <text x="300" y="89" font-size="12" text-anchor="middle">呼び出して結果を確認</text>
+      <line x1="300" y1="101" x2="300" y2="168" class="edge" marker-end="url(#arr)"/>
+      <text x="308" y="130" font-size="12" fill="#555">6000, 会員 を渡す</text>
+      <line x1="250" y1="168" x2="250" y2="104" stroke="#2e7d32" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <text x="256" y="150" font-size="12" fill="#2e7d32">500</text>
+      <rect x="225" y="172" width="150" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+      <text x="300" y="196" font-size="14" text-anchor="middle">割引計算</text>
+      <text x="300" y="216" font-size="12" text-anchor="middle" fill="#555">テスト対象</text>
+      <text x="300" y="252" font-size="13" text-anchor="middle" fill="#2e7d32">仮の呼び出し役で代用！</text>
+    </svg>
+    </div>
+    <p><strong>下から順に</strong>作ってテストする（<strong>ボトムアップテスト</strong>）と、呼び出す上の部品がまだない → ドライバを使う。</p>
+<pre><span class="c">// ドライバ：テスト対象を呼び出して結果を確かめる</span>
+public static void main(String[] args) {
+    assert Purchase.discount(6000, true) == 500 : "会員・6000円";
+}</pre>
+  </div>
+</div>
+
+<table>
+  <tr><th>名前</th><th>何の代わり？</th><th>使う場面</th><th>覚え方</th></tr>
+  <tr><td>スタブ</td><td>呼ばれる側（下位）の未完成モジュール</td><td>トップダウンテスト</td><td>上から作る → 下が足りない</td></tr>
+  <tr><td>ドライバ</td><td>呼び出す側（上位）のモジュール</td><td>ボトムアップテスト</td><td>下から作る → 上が足りない</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>4. Java の assert</h2>
+
+<pre>assert Purchase.subtotal(100, 3) == 300 : "100円×3個";
+<span class="c">//     └────── 条件（期待値と比べる） ──────┘   └ 失敗したときのメッセージ</span></pre>
+
+<ul>
+  <li>条件が <code>true</code> → 合格（何も起きない）</li>
+  <li>条件が <code>false</code> → <code>AssertionError</code> で止まる</li>
+  <li><strong><code>java -ea クラス名</code></strong> で実行する（<code>-ea</code> がないと assert は無視される）</li>
+</ul>
+
+<hr>
+
+<h2>演習</h2>
+<p>プログラム：<a href="../java/test/">java/test</a></p>
+<pre>cd system-development/java/test
+javac Purchase.java PurchaseTest.java StubTest.java
+java -ea PurchaseTest
+java -ea StubTest</pre>
+
+</body>
+</html>
