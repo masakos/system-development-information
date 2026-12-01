@@ -92,13 +92,6 @@
 <p class="lead"><strong>テスト</strong>とは、プログラムが<strong>仕様どおりに動くか</strong>を確かめる作業です。</p>
 <div class="point">ポイント：<strong>期待値（こうなるはず）</strong>と<strong>実際の結果</strong>を比べる。同じなら合格、ちがえば不具合（バグ）。</div>
 
-<p>このページでは、演習プログラム <code>Purchase.java</code> の仕様を例に使います。</p>
-<table>
-  <tr><th>項目</th><th>計算</th></tr>
-  <tr><td>小計</td><td>単価 × 数量</td></tr>
-  <tr><td>割引</td><td><strong>会員</strong> かつ <strong>小計が5000円以上</strong> なら 500円、それ以外は 0円</td></tr>
-  <tr><td>支払金額</td><td>小計 − 割引</td></tr>
-</table>
 
 <!-- ============================================================ -->
 <h2>1. テストの種類（V字モデル）</h2>
@@ -230,7 +223,7 @@
   </g>
   <text x="300" y="112" font-size="12" text-anchor="middle" fill="#555">②＋③</text>
 </svg>
-<figcaption>だいたいの対応です。どこで区切るかは、教科書や開発現場によって少しちがいます。</figcaption>
+<figcaption>だいたいの対応です。どこで区切るかは、開発現場によって少しちがいます。</figcaption>
 </figure>
 
 <div class="grid2">
@@ -267,6 +260,14 @@
 <!-- ============================================================ -->
 <h2>2. テストケースの作り方</h2>
 
+<p>演習プログラム <code>Purchase.java</code> の仕様を例に使います。</p>
+<table>
+  <tr><th>項目</th><th>計算</th></tr>
+  <tr><td>小計</td><td>単価 × 数量</td></tr>
+  <tr><td>割引</td><td><strong>会員</strong> かつ <strong>小計が5000円以上</strong> なら 500円、それ以外は 0円</td></tr>
+  <tr><td>支払金額</td><td>小計 − 割引</td></tr>
+</table>
+
 <p>テストケース ＝「どんな入力で、どんな結果を期待するか」の組。作り方は大きく2つあります。</p>
 
 <figure class="fig">
@@ -299,6 +300,8 @@
   </g>
 </svg>
 </figure>
+
+
 
 <h3>2-1. ブラックボックステスト：同値分割と境界値分析</h3>
 <p>例：会員の割引。「小計が <strong>5000円以上</strong> なら割引」</p>

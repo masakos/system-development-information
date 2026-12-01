@@ -1,5 +1,5 @@
 /**
- * Purchase のテスト（テストドライバ）
+ * Purchase （テストドライバ）
  *
  *   javac -encoding UTF-8 Purchase.java PurchaseTest.java
  *   java -ea PurchaseTest        ← -ea を付けないと assert は実行されない！
