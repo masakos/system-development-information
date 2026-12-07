@@ -45,6 +45,11 @@
   .point::before { content: "ポイント"; display: block; font-weight: bold; color: var(--sub); }
   .tip { background: #fff8ec; border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 14px; margin: 12px 0; font-size: .93rem; }
   .tip::before { content: "💡 豆知識 "; font-weight: bold; color: var(--accent); }
+  .faq { background: #fff; border: 2px solid #7a8aa6; border-radius: 10px; padding: 10px 16px; margin: 14px 0; font-size: .93rem; }
+  .faq > b:first-child { display: block; color: #4a5a78; font-size: 1.02rem; margin-bottom: 4px; }
+  .faq > b:first-child::before { content: "❓ よくある質問："; }
+  .faq table { font-size: .88rem; }
+  .faq .mono { font-family: Consolas, monospace; }
   .teacher { background: #f1f1f1; border-radius: 8px; padding: 6px 12px; font-size: .85rem; color: #555; margin-top: 10px; }
   .teacher::before { content: "先生メモ："; font-weight: bold; }
   .hands {
@@ -91,7 +96,6 @@
   .detail dt { font-weight: bold; color: #555; }
   .detail dd { margin: 0; }
 
-  /* モデル比較（教科書 図1.2.9 を再現） */
   .models { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
   .model h4 { text-align: center; margin: 0 0 6px; background: #555; color: #fff; border-radius: 20px; font-size: .9rem; padding: 2px; }
   .model h4.ours { background: #4a90d9; }
@@ -127,7 +131,6 @@
   .binbox .oct small { display: block; color: #888; font-size: .75rem; }
   .binbox .net { background: #fbefcc; }
 
-  /* 装置表（教科書 表1.3.1 を再現） */
   .devtable { overflow-x: auto; }
   .devtable table { font-size: .8rem; table-layout: fixed; min-width: 760px; }
   .devtable th.dev { writing-mode: vertical-rl; text-orientation: mixed; height: 150px; vertical-align: bottom; text-align: left; background: #555; color: #fff; cursor: pointer; padding: 6px 2px; width: 34px; }
@@ -201,11 +204,10 @@
 
 <header class="top">
   <h1>OSI参照モデルとLAN間接続装置 <span class="en">OSI Model &amp; Network Devices</span></h1>
-  <p>データは「封筒に入れて、宛名を書いて」届けられる ― MACアドレス・IPアドレス・TCP/IP・ポート番号</p>
 </header>
 
 <div class="goal">
-  <h3>今日のゴール <span class="en">Today's goals</span></h3>
+  <h3>ゴール <span class="en">Today's goals</span></h3>
   <ul>
     <li>OSI参照モデルの <b>7つの層</b> の名前と役割がわかる</li>
     <li><b>MACアドレス</b>・<b>IPアドレス</b>・<b>ポート番号</b> のちがいを説明できる</li>
@@ -215,23 +217,22 @@
 
 <!-- 0 導入 -->
 <section>
-  <h2><span class="num">0</span>導入：荷物はどうやって届く？ <span class="en">Warm-up</span><span class="time">5分</span></h2>
+  <h2><span class="num">0</span>導入：荷物はどうやって届く？ <span class="en">Warm-up</span></h2>
   <p>みなさんが<b>荷物</b> を送るとき、何が必要ですか？ ネットワークも同じです。</p>
   <div class="analogy">
     <div><span class="big">🏠</span><b>住所</b>（どの家？）<br>＝ <span class="key">IPアドレス</span><br><small>Address of the house</small></div>
-    <div><span class="big">🚪</span><b>部屋番号</b>（家のどの人？）<br>＝ <span class="key">ポート番号</span><br><small>Room number</small></div>
-    <div><span class="big">🚚</span><b>次の配達先</b>（となりの配送センター）<br>＝ <span class="key">MACアドレス</span><br><small>Next hop</small></div>
+    <div><span class="big">🚪</span><b>部屋番号<br>＝ <span class="key">ポート番号</span><br><small>Room number</small></div>
+    <div><span class="big">🧑</span><b>名前</b>（だれが受け取る？）<br>＝ <span class="key">MACアドレス</span><br><small>Name of the person</small></div>
   </div>
   <p>
     荷物を送るときは「中身 → 箱 → 伝票 → トラック」のように、<b>いくつもの段階（層）</b>があります。
     それぞれの段階に担当者がいて、自分の仕事だけをします。この考え方を表したものが <span class="key">OSI参照モデル</span> です。
   </p>
-  <div class="teacher">「国に荷物を送ったことがある人？」と聞いて2〜3人に答えてもらう。伝票に何を書いたか（住所・名前・電話番号）を黒板に書き、あとで IP／ポート／MAC と結びつける。</div>
 </section>
 
 <!-- 1 OSI -->
 <section>
-  <h2><span class="num">1</span>OSI参照モデル（7階層） <span class="en">OSI Reference Model</span><span class="time">10分</span></h2>
+  <h2><span class="num">1</span>OSI参照モデル（7階層） <span class="en">OSI Reference Model</span></h2>
   <p>
     OSI参照モデルは、ISO（国際標準化機構）が決めた、<b>通信の機能を7つの層（レイヤー）に分けた設計図</b>です。
     層に分けると、「ケーブルを変えても、アプリは変えなくてよい」のように、<b>ほかの層に影響せずに部品を交換できる</b>のがメリットです。
@@ -245,14 +246,12 @@
 
   <div class="point">
     覚え方（上から）：<b>ア・プ・セ・ト・ネ・デ・ブ</b>（アプリ・プレゼン・セッション・トランスポート・ネットワーク・データリンク・物理）<br>
-    英語では下から：<b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way<br>
     レイヤー7 を <b>L7</b>、レイヤー2 を <b>L2</b> のように呼びます。
   </div>
 
   <h3>▶ 3つのモデルを比べよう <span class="en">OSI vs TCP/IP</span></h3>
-  <p>実際のインターネットは <b>TCP/IPモデル（4階層）</b> で動いています。現場のエンジニアは、OSIとTCP/IPの「いいとこどり」をした <b>5階層モデル</b> で考えることが多いです。</p>
+  <p>実際のインターネットは <b>TCP/IPモデル（4階層）</b> で動いています。現場のエンジニアは、OSIとTCP/IPからいいとこどりをした <b>5階層モデル</b> で考えることが多いです。</p>
   <div class="models" id="models"></div>
-  <p style="font-size:.88rem;color:#666;text-align:center">教科書 図1.2.9「本書で使用する階層構造モデル」をもとに作成</p>
   <div class="tip">第5〜7層（セッション・プレゼンテーション・アプリケーション）は、実際にはアプリがまとめて担当するので、ひとまとめに「アプリケーション層（L7）」と考えます。</div>
 
   <h3>▶ カプセル化：封筒に入れていく <span class="en">Encapsulation</span></h3>
@@ -271,24 +270,11 @@
     <tr><td>L2 データリンク層</td><td>イーサネットヘッダー（<b>MACアドレス</b>）＋FCS</td><td>フレーム</td></tr>
     <tr><td>L1 物理層</td><td>電気・光・電波の信号に変える</td><td>ビット</td></tr>
   </table>
-
-  <div class="hands">
-    <b>🙋 体を動かそう：人間OSIリレー（3分）</b>
-    5人1組になり、1人1層（L7・L4・L3・L2・L1）を担当します。
-    <ol style="margin:4px 0">
-      <li>L7の人：紙に短いメッセージを書く（例：「こんにちは」）</li>
-      <li>L4の人：付箋に「部屋番号 80」と書いて貼る</li>
-      <li>L3の人：付箋に「住所 192.168.1.20」と書いて貼る</li>
-      <li>L2の人：付箋に「次の配達先 MAC」を書いて貼る</li>
-      <li>L1の人：となりのグループに手渡しで運ぶ → 受け取った側は <b>下から順に付箋をはがす</b></li>
-    </ol>
-  </div>
-  <div class="teacher">付箋（3色あると分かりやすい）と紙を用意。言葉で説明するより、はがす順番が逆になることを体験させるのが目的。時間がない場合はカプセル化アニメだけでOK。</div>
 </section>
 
 <!-- 2 MAC -->
 <section>
-  <h2><span class="num">2</span>MACアドレス（L2） <span class="en">MAC Address</span><span class="time">8分</span></h2>
+  <h2><span class="num">2</span>MACアドレス（L2） <span class="en">MAC Address</span></h2>
   <div class="compare">
     <div class="card mac">
       <h4>MACアドレスとは</h4>
@@ -303,8 +289,7 @@
       <h4>ポイント</h4>
       <ul style="margin:0;padding-left:1.2em">
         <li><b>48ビット</b>（16進数で12桁）</li>
-        <li>同じLANの中で、<b>となりの機器まで</b>届けるために使う</li>
-        <li>たとえ：<b>人の顔・指紋</b>（生まれつき・変わらない）</li>
+        <li>同じLAN内で、データを届ける相手の機器を識別するために使うアドレス。</li>
         <li>L2スイッチは MACアドレスを見て転送先を決める</li>
       </ul>
     </div>
@@ -320,17 +305,15 @@ Wireless LAN adapter Wi-Fi:
    <span class="hl">物理アドレス. . . . . . . . . : 3C-A9-F4-12-AB-CD</span>   <span class="cm">← これがMACアドレス</span>
    IPv4 アドレス . . . . . . . . : 192.168.1.20</pre>
     <ul style="margin:4px 0">
-      <li>となりの人と見せ合おう。<b>同じ人はいますか？</b></li>
       <li>前半6桁（例 <code>3C-A9-F4</code>）をWebで「OUI 検索」すると、<b>メーカー名</b>がわかります。</li>
     </ul>
   </div>
   <div class="tip">最近のスマホは、プライバシーを守るために Wi-Fi ごとに <b>ランダムなMACアドレス</b> を使う機能があります。</div>
-  <div class="teacher">Macの学生は「システム設定 → ネットワーク → 詳細 → ハードウェア」、またはターミナルで <code>ifconfig</code>。</div>
 </section>
 
 <!-- 3 IP -->
 <section>
-  <h2><span class="num">3</span>IPアドレス（L3） <span class="en">IP Address</span><span class="time">9分</span></h2>
+  <h2><span class="num">3</span>IPアドレス（L3） <span class="en">IP Address</span></h2>
   <div class="compare">
     <div class="card ip">
       <h4>IPアドレスとは</h4>
@@ -360,12 +343,12 @@ Wireless LAN adapter Wi-Fi:
     <tr><th></th><th>グローバルIPアドレス</th><th>プライベートIPアドレス</th></tr>
     <tr><td>使う場所</td><td>インターネット（世界で1つ）</td><td>家・学校・会社の中（LAN）</td></tr>
     <tr><td>たとえ</td><td>マンションの住所</td><td>マンションの中の部屋番号</td></tr>
-    <tr><td>範囲</td><td>下記以外</td><td>10.0.0.0〜10.255.255.255<br>172.16.0.0〜172.31.255.255<br>192.168.0.0〜192.168.255.255</td></tr>
+    <tr><td>範囲</td><td>右のプライベートIPの範囲<b>以外</b>のアドレス<br><small>（127.0.0.1 など、特別な用途のアドレスもグローバルIPには使わない）</small></td><td>10.0.0.0〜10.255.255.255<br>172.16.0.0〜172.31.255.255<br>192.168.0.0〜192.168.255.255</td></tr>
   </table>
   <p>LANの中のプライベートIPは、ルーターの <b>NAT</b> という機能で、グローバルIPに変換されてインターネットに出ていきます。</p>
 
   <div class="point">
-    <b>MACアドレスとIPアドレスの関係</b>：IPアドレスで「最終的な宛先」を決め、MACアドレスで「となりの機器まで」運びます。
+    <b>MACアドレスとIPアドレスの関係</b>：IPアドレスで「最終的な宛先」を決め、MACアドレスでデータを次に渡す機器を識別します。
     IPアドレスからMACアドレスを調べるしくみを <span class="key">ARP</span>（アープ）といいます。
   </div>
 
@@ -378,17 +361,12 @@ Wireless LAN adapter Wi-Fi:
 インターフェイス: 192.168.1.20
   インターネット アドレス   物理アドレス          種類
   <span class="hl">192.168.1.1          a0-b1-c2-d3-e4-f5     動的</span></pre>
-    <ul style="margin:4px 0">
-      <li>自分のIPアドレスは <b>グローバル？プライベート？</b> 上の表で確認しよう。</li>
-      <li><code>ping</code> のあとに <code>arp -a</code> をすると、ルーターのMACアドレスが表に出ます。</li>
-      <li>「確認くん」などのサイトで見える IP（グローバルIP）と、<code>ipconfig</code> のIPを比べてみよう。</li>
-    </ul>
   </div>
 </section>
 
 <!-- 4 TCP/IP port -->
 <section>
-  <h2><span class="num">4</span>TCP/IP とポート番号（L4） <span class="en">TCP / UDP &amp; Port</span><span class="time">8分</span></h2>
+  <h2><span class="num">4</span>TCP/IP とポート番号（L4） <span class="en">TCP / UDP &amp; Port</span></h2>
   <p>
     <b>TCP/IP</b> は、インターネットで使われるプロトコル（通信のルール）のグループの名前です。中心になるのが
     <b>IP</b>（L3：住所で届ける）と <b>TCP / UDP</b>（L4：どのアプリに、どう届けるか）です。
@@ -446,11 +424,39 @@ Wireless LAN adapter Wi-Fi:
               <span class="cm">↑自分のIP:自分のポート      ↑相手のIP:相手のポート（443=HTTPS）</span></pre>
     ブラウザでWebページを開いてから実行すると、<code>:443</code> がたくさん見えます。<code>IPアドレス:ポート番号</code> のセットで通信相手が決まります。
   </div>
+
+  <div class="faq">
+    <b>127.0.0.1 どうしの通信がたくさんあるのはなに？</b>
+<pre>  TCP         127.0.0.1:56049        127.0.0.1:56050        ESTABLISHED
+  TCP         127.0.0.1:56050        127.0.0.1:56049        ESTABLISHED</pre>
+    <ul style="margin:4px 0">
+      <li><code>127.0.0.1</code> は <b>ループバックアドレス</b>＝「このパソコン自身」。<b>同じパソコンの中で、プログラム同士が通信</b>しています（インターネットには出ていません）。たとえると、<b>同じ家の中の内線電話</b>です。</li>
+      <li>2行あるのは、<b>1本の通信を両側から見ている</b>から。ローカルと外部が入れかわっているだけです。</li>
+      <li><code>56049</code> などは <b>ダイナミックポート</b>（49152〜65535）。プログラムが必要なときに OS から一時的に借りる番号なので、番号だけでは何のアプリかわかりません。</li>
+      <li>よくある例：ブラウザ（Chrome・Edge の部品どうし）、VS Code などの開発ツール、Java・Python、ウイルス対策ソフト、クラウド同期アプリ など。</li>
+    </ul>
+  </div>
+
+  <div class="hands">
+    <b>🔍 探偵チャレンジ：この通信、だれが使っている？</b>
+    <code>127.0.0.1</code> の行を1つ選び、使っているプログラムを突き止めよう！
+<pre><span class="cmd">C:\&gt; netstat -ano | findstr 56049</span>
+  TCP  127.0.0.1:56049  127.0.0.1:56050  ESTABLISHED  <span class="hl">12345</span>   <span class="cm">← 最後の数字がプロセスID（PID）</span>
+
+<span class="cmd">C:\&gt; tasklist /FI "PID eq 12345"</span>
+イメージ名                     PID
+<span class="hl">chrome.exe</span>                   12345   <span class="cm">← これが使っているプログラム</span></pre>
+    <ul style="margin:4px 0">
+      <li><code>56049</code> と <code>12345</code> は例です。自分の画面に出た番号に置きかえてください。</li>
+      <li>タスクマネージャーの「詳細」タブでも、PID からプログラム名を探せます。</li>
+      <li>わかったら、となりの人と「<b>IPアドレス・ポート番号・プログラム名</b>」を見せ合おう。</li>
+    </ul>
+  </div>
 </section>
 
 <!-- 5 devices -->
 <section>
-  <h2><span class="num">5</span>LAN間接続装置と OSIの階層 <span class="en">Network Devices</span><span class="time">7分</span></h2>
+  <h2><span class="num">5</span>LAN間接続装置と OSIの階層 <span class="en">Network Devices</span></h2>
   <p>
     ネットワーク機器は、<b>すべての層の情報を見られるわけではありません</b>。
     ある層で動く機器は、<b>その層より下</b>の情報は処理できますが、<b>上の層の情報は見ません</b>。
@@ -458,7 +464,6 @@ Wireless LAN adapter Wi-Fi:
 
   <h3>▶ 表：ネットワーク機器の処理範囲（装置名をクリック）</h3>
   <div class="devtable" id="devtable"></div>
-  <p style="font-size:.85rem;color:#666;text-align:center">教科書 表1.3.1「ネットワーク機器の処理範囲」をもとに作成。色がついている層まで処理できる。<br>※NICやアクセスポイントは MACアドレスも扱うので、L2の機器として説明する本もあります。</p>
 
   <h3>▶ 試験によく出る4つの装置</h3>
   <table>
@@ -509,19 +514,11 @@ Wireless LAN adapter Wi-Fi:
     それぞれの装置は <b>MAC・IP・ポートのどれを見て</b> 転送する？
   </div>
   <div class="teacher">答え：PC1 → L2スイッチ（MAC）→ ルーター（IP）→ L2スイッチ（MAC）→ Server（ポート443でWebサーバーアプリへ）。ルーターを通るたびに MACアドレスは付け替わるが、IPアドレスは変わらない点を強調。</div>
-
-  <details class="photo noprint">
-    <summary>📷 教科書の図（写真）を見る</summary>
-    <div class="imgs">
-      <figure><img src="img/20261205_140154.jpg" alt="教科書 図1.2.9 本書で使用する階層構造モデル" id="img2"><figcaption>図1.2.9 本書で使用する階層構造モデル <button class="ghost" onclick="rot('img2')">↻ 回転</button></figcaption></figure>
-      <figure><img src="img/20261205_140107.jpg" alt="教科書 表1.3.1 ネットワーク機器の処理範囲" id="img1"><figcaption>表1.3.1 ネットワーク機器の処理範囲 <button class="ghost" onclick="rot('img1')">↻ 回転</button></figcaption></figure>
-    </div>
-  </details>
 </section>
 
 <!-- 6 quiz -->
 <section class="quiz">
-  <h2><span class="num">6</span>まとめクイズ <span class="en">Final Quiz</span><span class="time">3分</span></h2>
+  <h2><span class="num">6</span>まとめクイズ <span class="en">Final Quiz</span></h2>
   <div id="quiz"></div>
   <div class="score" id="score"></div>
   <div class="noprint" style="text-align:center"><button class="ghost" onclick="buildQuiz()">もう一度</button></div>
@@ -529,13 +526,13 @@ Wireless LAN adapter Wi-Fi:
 
 <!-- まとめ -->
 <section>
-  <h2><span class="num">★</span>今日のまとめ <span class="en">Summary</span></h2>
+  <h2><span class="num">★</span>まとめ <span class="en">Summary</span></h2>
   <table>
     <tr><th>層</th><th>アドレス・番号</th><th>単位</th><th>代表的な装置</th><th>たとえ</th></tr>
     <tr><td style="background:var(--l7b)">L7 アプリケーション</td><td>（URL・メールアドレスなど）</td><td>メッセージ</td><td>ゲートウェイ、WAF、負荷分散装置</td><td>荷物の中身</td></tr>
     <tr><td style="background:var(--l4b)">L4 トランスポート</td><td><b>ポート番号</b>（16ビット）</td><td>セグメント</td><td>ファイアウォール</td><td>部屋番号</td></tr>
     <tr><td style="background:var(--l3b)">L3 ネットワーク</td><td><b>IPアドレス</b>（IPv4は32ビット）</td><td>パケット</td><td>ルーター、L3スイッチ</td><td>住所</td></tr>
-    <tr><td style="background:var(--l2b)">L2 データリンク</td><td><b>MACアドレス</b>（48ビット）</td><td>フレーム</td><td>ブリッジ、L2スイッチ</td><td>となりの配達先</td></tr>
+    <tr><td style="background:var(--l2b)">L2 データリンク</td><td><b>MACアドレス</b>（48ビット）</td><td>フレーム</td><td>ブリッジ、L2スイッチ</td><td>個人の名前</td></tr>
     <tr><td style="background:var(--l1b)">L1 物理</td><td>—</td><td>ビット</td><td>リピーター、ハブ、ケーブル</td><td>道路・トラック</td></tr>
   </table>
 
@@ -557,10 +554,6 @@ Wireless LAN adapter Wi-Fi:
     <div><b>増幅</b> (amplify)：信号を強くすること</div>
   </div>
 
-  <div class="hands">
-    <b>📝 宿題・ふりかえり</b>
-    自分の国の言葉で「OSI参照モデル」を調べて、7つの層の名前を書いてみよう。日本語とくらべて、わかりやすい言い方はあった？
-  </div>
 </section>
 
 </div>
@@ -584,7 +577,7 @@ const LAYERS = [
     role: "IPアドレスを使い、ちがうネットワークへ道を選んで届ける（ルーティング）", proto: "IP, ICMP（ping）, ARP※",
     ex: "日本のPCからアメリカのサーバーへ届ける", unit: "パケット", dev: "ルーター、L3スイッチ" },
   { no: 2, name: "データリンク層", en: "Data Link", color: "var(--l2)",
-    role: "MACアドレスを使い、同じネットワーク内のとなりの機器へ届ける", proto: "Ethernet, Wi-Fi(IEEE 802.11), PPP",
+    role: "MACアドレスを使い、同じネットワーク内の機器に届ける", proto: "Ethernet, Wi-Fi(IEEE 802.11), PPP",
     ex: "スイッチが同じ教室のPCへ届ける", unit: "フレーム", dev: "ブリッジ、L2スイッチ（スイッチングハブ）" },
   { no: 1, name: "物理層", en: "Physical", color: "var(--l1)",
     role: "0と1を電気・光・電波の信号に変えて送る。ケーブルやコネクタの形も決める", proto: "LANケーブル(UTP), 光ファイバー, 電波",
@@ -714,7 +707,7 @@ function checkPorts() {
 
 /* ===== 装置表（表1.3.1） ===== */
 const DEVS = [
-  ["NIC", 1], ["リピーター", 1], ["リピーターハブ", 1], ["メディアコンバーター", 1], ["アクセスポイント", 1],
+  ["NIC", 1], ["リピーター", 1], ["リピーターハブ", 1], ["アクセスポイント", 1],
   ["ブリッジ", 2], ["L2スイッチ", 2], ["ルーター", 3], ["L3スイッチ", 3], ["ファイアウォール", 4],
   ["次世代ファイアウォール", 7], ["WAF", 7], ["負荷分散装置", 7],
 ];
