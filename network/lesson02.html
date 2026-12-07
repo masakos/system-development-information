@@ -125,12 +125,6 @@
   .addr .a { background: #fff3; border-bottom: 3px solid var(--l2); }
   .addr .b { border-bottom: 3px dashed #888; }
 
-  /* 2進数変換 */
-  .binbox { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; font-family: Consolas, monospace; }
-  .binbox .oct { background: #fff; border: 2px solid var(--l3); border-radius: 8px; padding: 4px 8px; text-align: center; }
-  .binbox .oct small { display: block; color: #888; font-size: .75rem; }
-  .binbox .net { background: #fbefcc; }
-
   .devtable { overflow-x: auto; }
   .devtable table { font-size: .8rem; table-layout: fixed; min-width: 760px; }
   .devtable th.dev { writing-mode: vertical-rl; text-orientation: mixed; height: 150px; vertical-align: bottom; text-align: left; background: #555; color: #fff; cursor: pointer; padding: 6px 2px; width: 34px; }
@@ -329,23 +323,7 @@ Wireless LAN adapter Wi-Fi:
     </div>
   </div>
 
-  <h3>▶ 2進数にしてみよう <span class="en">Decimal → Binary</span></h3>
-  <div class="noprint" style="text-align:center">
-    IPアドレス：<input type="text" id="ipin" value="192.168.1.20" size="16">
-    ／ プレフィックス：<input type="number" id="prefix" value="24" min="0" max="32" style="width:4em">
-    <button onclick="toBin()">変換</button>
-  </div>
-  <div class="binbox" id="binbox"></div>
-  <div id="binmsg" style="text-align:center;font-size:.9rem"></div>
-
-  <h3>▶ グローバルIPとプライベートIP</h3>
-  <table>
-    <tr><th></th><th>グローバルIPアドレス</th><th>プライベートIPアドレス</th></tr>
-    <tr><td>使う場所</td><td>インターネット（世界で1つ）</td><td>家・学校・会社の中（LAN）</td></tr>
-    <tr><td>たとえ</td><td>マンションの住所</td><td>マンションの中の部屋番号</td></tr>
-    <tr><td>範囲</td><td>右のプライベートIPの範囲<b>以外</b>のアドレス<br><small>（127.0.0.1 など、特別な用途のアドレスもグローバルIPには使わない）</small></td><td>10.0.0.0〜10.255.255.255<br>172.16.0.0〜172.31.255.255<br>192.168.0.0〜192.168.255.255</td></tr>
-  </table>
-  <p>LANの中のプライベートIPは、ルーターの <b>NAT</b> という機能で、グローバルIPに変換されてインターネットに出ていきます。</p>
+  <div class="tip">サブネットマスク・ホスト数の計算・グローバルIPとプライベートIP・NAT・IPv6・DHCP・DNS などは、別の資料 <a href="lesson03.html">「IPアドレスをくわしく」（lesson03.html）</a> で学びます。</div>
 
   <div class="point">
     <b>MACアドレスとIPアドレスの関係</b>：IPアドレスで「最終的な宛先」を決め、MACアドレスでデータを次に渡す機器を識別します。
@@ -660,31 +638,6 @@ function capReset() {
   const b = document.getElementById("bits"); if (b) b.remove();
 }
 
-/* ===== IP → 2進数 ===== */
-function toBin() {
-  const v = document.getElementById("ipin").value.trim().split(".");
-  const p = parseInt(document.getElementById("prefix").value, 10);
-  const box = document.getElementById("binbox"), msg = document.getElementById("binmsg");
-  if (v.length !== 4 || v.some(x => !/^\d+$/.test(x) || +x > 255) || isNaN(p) || p < 0 || p > 32) {
-    box.innerHTML = ""; msg.textContent = "0〜255 の数を4つ、ドットで区切って入力してください（例 192.168.1.20）。プレフィックスは0〜32。"; return;
-  }
-  let bitIndex = 0, html = "";
-  v.forEach(x => {
-    const b = (+x).toString(2).padStart(8, "0");
-    let colored = "";
-    for (const c of b) { colored += bitIndex < p ? `<span style="background:#f6d98a">${c}</span>` : `<span>${c}</span>`; bitIndex++; }
-    html += `<div class="oct"><small>${x}</small>${colored}</div>`;
-  });
-  box.innerHTML = html;
-  const n = v.map(Number);
-  let kind = "グローバルIPアドレス";
-  if (n[0] === 10 || (n[0] === 172 && n[1] >= 16 && n[1] <= 31) || (n[0] === 192 && n[1] === 168)) kind = "プライベートIPアドレス";
-  if (n[0] === 127) kind = "ループバックアドレス（自分自身）";
-  const hosts = p >= 31 ? "—" : (2 ** (32 - p) - 2).toLocaleString();
-  msg.innerHTML = `黄色＝ネットワーク部（${p}ビット）／白＝ホスト部（${32 - p}ビット）。つなげる機器の数：<b>${hosts}台</b>　｜　種類：<b>${kind}</b>`;
-}
-toBin();
-
 /* ===== ポートゲーム ===== */
 const PORTS = [
   ["HTTP（Web）", 80], ["HTTPS（暗号化Web）", 443], ["SSH（リモート操作）", 22], ["DNS（名前解決）", 53],
@@ -758,7 +711,6 @@ const QUIZ = [
   ["ちがうネットワーク同士をつなぎ、IPアドレスで経路を選ぶ装置は？", ["ハブ", "ブリッジ", "ルーター", "リピーター"], 2, "ルーターは第3層の装置。"],
   ["HTTPSのポート番号は？", ["21", "25", "80", "443"], 3, "HTTPは80、HTTPSは443。"],
   ["「確認しないで速く送る」プロトコルは？", ["TCP", "UDP", "IP", "ARP"], 1, "UDPは確認なしで速い。動画や通話で使う。"],
-  ["次のうち、プライベートIPアドレスは？", ["8.8.8.8", "192.168.10.5", "133.1.1.1", "203.0.113.1"], 1, "192.168.x.x はプライベートIPアドレス。"],
   ["信号を増幅するだけで、アドレスを見ない装置は第何層？", ["第1層", "第2層", "第3層", "第4層"], 0, "リピーター（ハブ）は第1層（物理層）。"],
 ];
 let answered = 0, correct = 0;

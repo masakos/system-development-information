@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授業資料：IPアドレスをくわしく</title>
+<style>
+  :root {
+    --main: #1f4e79; --accent: #e67e22; --sub: #2e8b57;
+    --bg: #f5f7fa; --line: #d0d7e2; --text: #222;
+    --l7: #0f766e; --l4: #4338ca; --l3: #a16207; --l2: #be185d; --l1: #475569;
+    --l7b: #d5f0ec; --l4b: #e3e2fb; --l3b: #fbefcc; --l2b: #fbe1ec; --l1b: #e5e9ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.8;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+  header.top { background: var(--main); color: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; }
+  header.top h1 { margin: 0 0 6px; font-size: 1.9rem; }
+  header.top p { margin: 0; opacity: .9; }
+  header.top a { color: #fff; }
+  .en { font-size: .8em; color: #777; font-weight: normal; }
+  header.top .en { color: #cfe0f0; }
+  .goal { background: #fff; border-left: 6px solid var(--accent); border-radius: 8px; padding: 12px 18px; margin-bottom: 24px; }
+  .goal h3 { margin: 0 0 4px; color: var(--accent); }
+  .goal ul { margin: 0; padding-left: 1.3em; }
+  nav.toc { background: #fff; border-radius: 10px; padding: 10px 18px; margin-bottom: 24px; font-size: .93rem; }
+  nav.toc ol { margin: 0; padding-left: 1.4em; columns: 2; }
+  nav.toc a { color: var(--main); }
+  section { background: #fff; border-radius: 14px; padding: 20px 26px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  section h2 { margin: 0 0 12px; font-size: 1.35rem; color: var(--main); border-bottom: 3px solid var(--main); padding-bottom: 4px; }
+  section h2 .num {
+    display: inline-block; background: var(--main); color: #fff; border-radius: 50%;
+    width: 1.6em; height: 1.6em; line-height: 1.6em; text-align: center; margin-right: .4em; font-size: .9em;
+  }
+  h3 { color: var(--main); margin: 18px 0 6px; font-size: 1.08rem; }
+  .key { background: linear-gradient(transparent 55%, #ffe08a 55%); font-weight: bold; padding: 0 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f8; color: var(--main); }
+  td.c, th.c { text-align: center; }
+  .point { background: #eef7f1; border: 2px solid var(--sub); border-radius: 10px; padding: 10px 16px; margin: 12px 0; }
+  .point::before { content: "ポイント"; display: block; font-weight: bold; color: var(--sub); }
+  .tip { background: #fff8ec; border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 14px; margin: 12px 0; font-size: .93rem; }
+  .tip::before { content: "💡 豆知識 "; font-weight: bold; color: var(--accent); }
+  .warn { background: #fdecea; border: 1px solid #c0392b; border-radius: 10px; padding: 8px 14px; margin: 12px 0; font-size: .93rem; }
+  .warn::before { content: "⚠ 注意 "; font-weight: bold; color: #c0392b; }
+  .teacher { background: #f1f1f1; border-radius: 8px; padding: 6px 12px; font-size: .85rem; color: #555; margin-top: 10px; }
+  .teacher::before { content: "先生メモ："; font-weight: bold; }
+  .hands { background: #eef3ff; border: 2px solid #4a6fd1; border-radius: 10px; padding: 10px 16px; margin: 14px 0; }
+  .hands > b:first-child { color: #4a6fd1; display: block; font-size: 1.05rem; }
+  .formula { text-align: center; font-size: 1.2rem; font-weight: bold; background: #eaf1f8; border-radius: 10px; padding: 12px; margin: 12px 0; }
+  pre {
+    background: #1e1e1e; color: #e6e6e6; border-radius: 8px; padding: 12px 16px; overflow-x: auto;
+    font-family: "Consolas", "Menlo", monospace; font-size: .88rem; line-height: 1.5;
+  }
+  pre .cmd { color: #7fd1ff; } pre .hl { color: #ffd479; } pre .cm { color: #8a8a8a; }
+  code, .mono { font-family: "Consolas", "Menlo", monospace; }
+  code { background: #eef1f5; border-radius: 4px; padding: 0 4px; }
+  button {
+    font-family: inherit; font-size: .95rem; border: 0; border-radius: 8px; padding: 6px 14px;
+    background: var(--main); color: #fff; cursor: pointer;
+  }
+  button:hover { opacity: .85; }
+  button.ghost { background: #fff; color: var(--main); border: 2px solid var(--main); }
+  input[type=text] { font-size: 1rem; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; font-family: "Consolas", monospace; }
+  .center { text-align: center; }
+  .analogy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .analogy div { background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; font-size: .93rem; }
+  .analogy .big { font-size: 2rem; display: block; }
+
+  /* ビットゲーム */
+  .bitgame { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .bitgame .bit { width: 64px; border: 2px solid var(--l3); border-radius: 10px; text-align: center; cursor: pointer; background: #fff; user-select: none; padding: 4px 0; }
+  .bitgame .bit small { display: block; color: #888; font-size: .78rem; }
+  .bitgame .bit b { font-family: Consolas, monospace; font-size: 1.6rem; }
+  .bitgame .bit.on { background: var(--l3); color: #fff; }
+  .bitgame .bit.on small { color: #fff; }
+  .bigval { font-size: 1.4rem; text-align: center; font-weight: bold; }
+
+  /* 2進数・サブネット計算 */
+  .binbox { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; font-family: Consolas, monospace; }
+  .binbox .oct { background: #fff; border: 2px solid var(--l3); border-radius: 8px; padding: 4px 8px; text-align: center; }
+  .binbox .oct small { display: block; color: #888; font-size: .75rem; }
+  .nb { background: #f6d98a; }
+  .calc { background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 14px; }
+  .calc .row { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .calc input[type=range] { width: 260px; }
+  .bintbl td { font-family: Consolas, monospace; font-size: .9rem; white-space: nowrap; }
+  .bintbl td:first-child { font-family: inherit; }
+  .result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .result div { background: #fff; border: 2px solid var(--l3); border-radius: 10px; padding: 6px 10px; text-align: center; font-size: .88rem; }
+  .result b { display: block; font-family: Consolas, monospace; font-size: 1.05rem; color: var(--l3); }
+
+  /* 練習問題 */
+  details.ans { margin: 6px 0; border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; background: #fff; }
+  details.ans summary { cursor: pointer; font-weight: bold; }
+  details.ans[open] { background: #f7fbf8; border-color: var(--sub); }
+
+  /* クラス */
+  .cls td:first-child { font-weight: bold; text-align: center; }
+  .classgame { text-align: center; background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+  .classgame .ip { font-family: Consolas, monospace; font-size: 1.6rem; font-weight: bold; margin: 6px 0; }
+  .classgame .opts button { margin: 2px; background: #fff; color: var(--main); border: 2px solid var(--main); }
+  .classgame .opts button.ok { background: #2e8b57; color: #fff; border-color: #2e8b57; }
+  .classgame .opts button.ng { background: #c0392b; color: #fff; border-color: #c0392b; }
+
+  /* NAT */
+  .fig { margin: 12px 0; text-align: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  .fig figcaption { font-size: .85rem; color: #666; }
+  svg text { font-family: inherit; }
+  .natpk { display: flex; justify-content: center; gap: 0; margin: 8px 0; flex-wrap: wrap; }
+  .natpk span { padding: 6px 12px; font-family: Consolas, monospace; font-size: .9rem; color: #fff; }
+  .natpk .src { background: var(--l4); } .natpk .dst { background: var(--l1); } .natpk .data { background: var(--l7); }
+  .natpk .chg { outline: 4px solid #f6c344; outline-offset: -4px; }
+  .natmsg { text-align: center; min-height: 3.4em; }
+  #nattbl td { font-family: Consolas, monospace; font-size: .88rem; }
+  #nattbl tr.new td { background: #fff3c4; }
+
+  /* IPv6 */
+  .v6 { font-family: Consolas, monospace; font-size: 1.05rem; word-break: break-all; }
+  .v6steps div { background: #fafafa; border-left: 5px solid var(--l4); border-radius: 6px; padding: 4px 10px; margin: 4px 0; }
+  .v6steps small { color: #666; font-family: inherit; display: block; font-size: .8rem; }
+
+  /* シーケンス図 */
+  .seq td { vertical-align: middle; }
+
+  /* ツール表 */
+  .tools td.ok { color: #2e8b57; font-weight: bold; text-align: center; }
+  .tools td.ng { color: #c0392b; font-weight: bold; text-align: center; }
+  .tools td.mid { color: var(--accent); font-weight: bold; text-align: center; }
+
+  /* クイズ */
+  .quiz .q { border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .quiz .q p { margin: 0 0 6px; font-weight: bold; }
+  .quiz .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quiz .opts button { background: #fff; color: var(--text); border: 2px solid var(--line); font-family: inherit; }
+  .quiz .opts button.ok { background: #2e8b57; color: #fff; border-color: #2e8b57; }
+  .quiz .opts button.ng { background: #c0392b; color: #fff; border-color: #c0392b; }
+  .quiz .fb { font-size: .9rem; margin-top: 4px; min-height: 1.4em; }
+  .score { font-size: 1.3rem; text-align: center; font-weight: bold; color: var(--main); }
+
+  .glossary { columns: 2; column-gap: 28px; font-size: .93rem; }
+  .glossary div { break-inside: avoid; margin-bottom: 6px; }
+  .glossary b { color: var(--main); }
+
+  @media (max-width: 720px) {
+    .analogy, .result { grid-template-columns: 1fr; }
+    .glossary, nav.toc ol { columns: 1; }
+  }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    section { box-shadow: none; border: 1px solid var(--line); page-break-inside: avoid; }
+    .teacher, button, .noprint { display: none !important; }
+    details.ans { display: block; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>IPアドレスをくわしく <span class="en">IP Addressing in Depth</span></h1>
+  <p>サブネットマスク・ホスト数の計算・アドレスクラス・NAT・IPv6・DHCP・PPPoE・DNS・管理ツール<br>
+  <small>前回の資料：<a href="lesson02.html">OSI参照モデルとLAN間接続装置</a></small></p>
+</header>
+
+<div class="goal">
+  <h3>今日のゴール <span class="en">Today's goals</span></h3>
+  <ul>
+    <li>サブネットマスクから <b>ネットワークアドレス</b> と <b>接続できるホスト数</b> を計算できる</li>
+    <li>グローバルIP・プライベートIP・NAT／IPマスカレード のしくみを説明できる</li>
+    <li>IPv6・DHCP・PPPoE・DNS が <b>何のためにあるか</b> わかる</li>
+    <li>ping・tracert・netstat・nslookup などを <b>自分のパソコンで使える</b></li>
+  </ul>
+</div>
+
+<nav class="toc">
+  <b>もくじ</b>
+  <ol>
+    <li><a href="#s1">2進数のおさらい</a></li>
+    <li><a href="#s2">サブネットマスク</a></li>
+    <li><a href="#s3">ホスト数の計算</a></li>
+    <li><a href="#s4">アドレスクラス</a></li>
+    <li><a href="#s5">グローバルIPとプライベートIP</a></li>
+    <li><a href="#s6">NAT／IPマスカレード</a></li>
+    <li><a href="#s7">IPv6</a></li>
+    <li><a href="#s8">DHCP</a></li>
+    <li><a href="#s9">PPPoE</a></li>
+    <li><a href="#s10">DNS</a></li>
+    <li><a href="#s11">ネットワーク管理ツール</a></li>
+    <li><a href="#s12">まとめクイズ</a></li>
+  </ol>
+</nav>
+
+<!-- 1 2進数 -->
+<section id="s1">
+  <h2><span class="num">1</span>2進数のおさらい <span class="en">Binary Basics</span></h2>
+  <p>IPv4アドレスは <b>32ビット</b>（0と1が32個）です。人間が読みやすいように、<b>8ビットずつ4つに区切って10進数</b>で書いています。</p>
+  <div class="center mono" style="font-size:1.05rem">
+    <b>192.168.1.20</b> ＝ <span style="color:var(--l3)">11000000</span>.<span style="color:var(--l4)">10101000</span>.<span style="color:var(--l2)">00000001</span>.<span style="color:var(--l7)">00010100</span>
+  </div>
+
+  <h3>▶ ゲーム：ビットをクリックして数を作ろう <span class="en">Bit game</span></h3>
+  <p class="center">8ビットの各けたには <b>128・64・32・16・8・4・2・1</b> の重みがあります。<br>
+  目標の数：<b id="target" style="font-size:1.3rem;color:var(--accent)"></b>　<button class="ghost" onclick="newTarget()">次の問題</button></p>
+  <div class="bitgame" id="bitgame"></div>
+  <div class="bigval" id="bitval"></div>
+  <div class="tip">8ビットで表せるのは 0〜255（2<sup>8</sup>＝256通り）。だから IPv4 の各数字は <b>255まで</b> です。</div>
+
+  <h3>▶ 2進数にしてみよう <span class="en">Decimal → Binary</span></h3>
+  <div class="noprint center">
+    IPアドレス：<input type="text" id="ipin" value="192.168.1.20" size="16">
+    <button onclick="toBin()">変換</button>
+  </div>
+  <div class="binbox" id="binbox"></div>
+  <div id="binmsg" class="center" style="font-size:.9rem"></div>
+</section>
+
+<!-- 2 サブネットマスク -->
+<section id="s2">
+  <h2><span class="num">2</span>サブネットマスク <span class="en">Subnet Mask</span></h2>
+  <p>IPアドレスは <b>ネットワーク部</b>（どのネットワーク＝町か）と <b>ホスト部</b>（その中のどの機器＝家か）に分かれます。
+  <b>どこまでがネットワーク部か</b> を表すのが <span class="key">サブネットマスク</span> です。</p>
+  <table>
+    <tr><th>書き方</th><th>例</th><th>意味</th></tr>
+    <tr><td>サブネットマスク</td><td class="mono">255.255.255.0</td><td>2進数で <b>1が続くところ＝ネットワーク部</b>、0のところ＝ホスト部</td></tr>
+    <tr><td>プレフィックス表記（CIDR表記）</td><td class="mono">192.168.1.20<b>/24</b></td><td>「前から <b>24ビット</b> がネットワーク部」。1の数を数えたもの</td></tr>
+  </table>
+  <div class="center mono" style="font-size:.95rem">
+    255.255.255.0 ＝ <span class="nb">11111111.11111111.11111111</span>.00000000 → 1が24個 → <b>/24</b>
+  </div>
+
+  <h3>▶ ネットワークアドレスの求め方：AND計算</h3>
+  <p>IPアドレスとサブネットマスクを、1ビットずつ <b>AND（両方1のときだけ1）</b> します。マスクの0のところは全部0になるので、<b>ホスト部が消えて、ネットワーク部だけが残ります</b>。</p>
+
+  <h3>▶ サブネット計算機：スライダーを動かしてみよう</h3>
+  <div class="calc">
+    <div class="row">
+      <span>IPアドレス：<input type="text" id="sip" value="192.168.1.20" size="16"></span>
+      <span>/<b id="spv">24</b> <input type="range" id="sp" min="8" max="30" value="24"></span>
+    </div>
+    <table class="bintbl" id="sbin"></table>
+    <div class="result" id="sres"></div>
+  </div>
+  <div class="point">
+    <b>ネットワークアドレス</b>：ホスト部が <b>全部0</b>。そのネットワークそのものを表す（機器には付けない）<br>
+    <b>ブロードキャストアドレス</b>：ホスト部が <b>全部1</b>。そのネットワークの全員に送るためのアドレス（機器には付けない）
+  </div>
+  <div class="hands">
+    <b>💻 手を動かそう：自分のサブネットマスクを見る</b>
+<pre><span class="cmd">C:\&gt; ipconfig</span>
+   IPv4 アドレス . . . . . . . . . . . .: 192.168.1.20
+   <span class="hl">サブネット マスク . . . . . . . . . .: 255.255.255.0</span>
+   デフォルト ゲートウェイ . . . . . . .: 192.168.1.1</pre>
+    自分の IPv4アドレスとサブネットマスクを上の計算機に入れて、<b>ネットワークアドレス</b> と <b>つなげる台数</b> を調べよう。
+  </div>
+</section>
+
+<!-- 3 ホスト数 -->
+<section id="s3">
+  <h2><span class="num">3</span>ホスト数の計算 <span class="en">Counting Hosts</span></h2>
+  <p>1つのネットワークに、IPアドレスを付けられる機器（ホスト）が何台つなげるかを計算します。</p>
+  <div class="formula">接続できるホスト数 ＝ 2<sup>ホスト部のビット数</sup> − 2</div>
+  <p><b>−2 する理由</b>：ホスト部が「全部0」（ネットワークアドレス）と「全部1」（ブロードキャストアドレス）は、機器に使えないからです。</p>
+
+  <h3>▶ 例：192.168.1.0/26</h3>
+  <ol>
+    <li>ホスト部のビット数 ＝ 32 − 26 ＝ <b>6ビット</b></li>
+    <li>2<sup>6</sup> ＝ <b>64</b> 通り</li>
+    <li>64 − 2 ＝ <b>62台</b></li>
+  </ol>
+
+  <table>
+    <tr><th class="c">プレフィックス</th><th class="c">サブネットマスク</th><th class="c">ホスト部</th><th class="c">アドレスの数</th><th class="c">ホスト数</th></tr>
+    <tr><td class="c">/24</td><td class="c mono">255.255.255.0</td><td class="c">8ビット</td><td class="c">256</td><td class="c"><b>254</b></td></tr>
+    <tr><td class="c">/25</td><td class="c mono">255.255.255.128</td><td class="c">7ビット</td><td class="c">128</td><td class="c"><b>126</b></td></tr>
+    <tr><td class="c">/26</td><td class="c mono">255.255.255.192</td><td class="c">6ビット</td><td class="c">64</td><td class="c"><b>62</b></td></tr>
+    <tr><td class="c">/27</td><td class="c mono">255.255.255.224</td><td class="c">5ビット</td><td class="c">32</td><td class="c"><b>30</b></td></tr>
+    <tr><td class="c">/28</td><td class="c mono">255.255.255.240</td><td class="c">4ビット</td><td class="c">16</td><td class="c"><b>14</b></td></tr>
+    <tr><td class="c">/29</td><td class="c mono">255.255.255.248</td><td class="c">3ビット</td><td class="c">8</td><td class="c"><b>6</b></td></tr>
+    <tr><td class="c">/30</td><td class="c mono">255.255.255.252</td><td class="c">2ビット</td><td class="c">4</td><td class="c"><b>2</b></td></tr>
+  </table>
+  <div class="tip">最後の数字 128, 192, 224, 240, 248, 252 は、2進数で 1 を左から1つずつ増やした数です（10000000, 11000000, 11100000 …）。<b>覚えておくと試験で速く解けます。</b></div>
+
+  <h3>▶ 練習問題（クリックで答え）</h3>
+  <details class="ans"><summary>Q1. 192.168.10.0/24 のホスト数は？</summary>ホスト部 8ビット → 2<sup>8</sup> − 2 ＝ <b>254台</b></details>
+  <details class="ans"><summary>Q2. サブネットマスク 255.255.255.240 のホスト数は？</summary>240 ＝ 11110000 → 1は 24＋4＝28個 → /28。ホスト部 4ビット → 2<sup>4</sup> − 2 ＝ <b>14台</b></details>
+  <details class="ans"><summary>Q3. 172.16.0.0/20 のホスト数は？</summary>ホスト部 32−20＝12ビット → 2<sup>12</sup> − 2 ＝ 4096 − 2 ＝ <b>4094台</b></details>
+  <details class="ans"><summary>Q4. 50台つなぎたい。いちばん小さいネットワークは /いくつ？</summary>/27 は 30台で足りない。/26 なら 62台 → <b>/26</b>（255.255.255.192）</details>
+  <details class="ans"><summary>Q5. 192.168.10.100/26 のネットワークアドレスとブロードキャストアドレスは？</summary>
+    /26 は 64個ずつ区切る → 0〜63, <b>64〜127</b>, 128〜191, 192〜255。100 は 64〜127 のグループ。<br>
+    ネットワークアドレス <b>192.168.10.64</b>、ブロードキャストアドレス <b>192.168.10.127</b>（使えるのは .65〜.126）<br>
+    <small>※上の計算機で確かめてみよう！</small></details>
+  <div class="teacher">Q4・Q5はペアで考えさせる。終わったら計算機で答え合わせ。</div>
+</section>
+
+<!-- 4 クラス -->
+<section id="s4">
+  <h2><span class="num">4</span>アドレスクラス <span class="en">Address Classes</span></h2>
+  <p>昔は、IPアドレスを <b>最初の数字</b> で A〜E の5つのクラスに分け、クラスごとにネットワーク部の長さを決めていました。</p>
+  <table class="cls">
+    <tr><th>クラス</th><th>先頭のビット</th><th>最初の数字の範囲</th><th>ネットワーク部</th><th>ホスト数</th><th>用途</th></tr>
+    <tr><td style="background:var(--l3b)">A</td><td class="mono">0…</td><td>0〜127</td><td>/8（255.0.0.0）</td><td>約1677万台（2<sup>24</sup>−2）</td><td>超大規模</td></tr>
+    <tr><td style="background:var(--l4b)">B</td><td class="mono">10…</td><td>128〜191</td><td>/16（255.255.0.0）</td><td>65,534台（2<sup>16</sup>−2）</td><td>中〜大規模</td></tr>
+    <tr><td style="background:var(--l7b)">C</td><td class="mono">110…</td><td>192〜223</td><td>/24（255.255.255.0）</td><td>254台（2<sup>8</sup>−2）</td><td>小規模</td></tr>
+    <tr><td style="background:var(--l2b)">D</td><td class="mono">1110…</td><td>224〜239</td><td>—</td><td>—</td><td>マルチキャスト（グループに一斉配信）</td></tr>
+    <tr><td style="background:var(--l1b)">E</td><td class="mono">1111…</td><td>240〜255</td><td>—</td><td>—</td><td>実験用（予約）</td></tr>
+  </table>
+  <p style="font-size:.9rem">※ 0 と 127 は特別な用途（127.x.x.x はループバック＝自分自身）なので、実際にクラスAで使うのは 1〜126 です。</p>
+  <div class="point">
+    クラスでは「A：1677万台」「C：254台」のように大きさが極端で、<b>アドレスのむだ</b>が多く出ました。
+    そこで今は、/26 や /20 のように <b>自由な長さで区切る CIDR（サイダー：クラスレス）</b> が使われています。
+    ただし、<b>クラスの考え方は試験によく出る</b> ので覚えておきましょう。
+  </div>
+
+  <h3>▶ ゲーム：何クラス？</h3>
+  <div class="classgame">
+    <div class="ip" id="cgip"></div>
+    <div class="opts" id="cgopts"></div>
+    <div id="cgmsg" style="min-height:1.6em"></div>
+    <button class="ghost" onclick="newClassQ()">次へ</button> <span id="cgscore"></span>
+  </div>
+</section>
+
+<!-- 5 グローバル/プライベート -->
+<section id="s5">
+  <h2><span class="num">5</span>グローバルIPとプライベートIP <span class="en">Global / Private</span></h2>
+  <table>
+    <tr><th></th><th>グローバルIPアドレス</th><th>プライベートIPアドレス</th></tr>
+    <tr><td>使う場所</td><td>インターネット（世界で1つ）</td><td>家・学校・会社の中（LAN）</td></tr>
+    <tr><td>たとえ</td><td>マンションの住所</td><td>マンションの中の部屋番号</td></tr>
+    <tr><td>だれが決める？</td><td>ICANN → 各国の団体（日本は JPNIC）→ プロバイダー が割り当てる</td><td>LANの管理者が自由に決めてよい</td></tr>
+    <tr><td>範囲</td><td>右のプライベートIPの範囲<b>以外</b>のアドレス<br><small>（127.0.0.1 など、特別な用途のアドレスもグローバルIPには使わない）</small></td>
+      <td class="mono">10.0.0.0 〜 10.255.255.255（/8）<br>172.16.0.0 〜 172.31.255.255（/12）<br>192.168.0.0 〜 192.168.255.255（/16）</td></tr>
+  </table>
+  <div class="tip">プライベートIPの3つの範囲は、それぞれクラスA・B・Cの中にあります。「10」「172.16〜31」「192.168」と覚えましょう。<b>172.32.0.1 はグローバル</b> なので注意！</div>
+  <div class="hands">
+    <b>💻 手を動かそう：2つのIPアドレスを比べる</b>
+    <ol style="margin:4px 0">
+      <li><code>ipconfig</code> で自分の IPv4アドレスを見る → 上の表で <b>プライベート？グローバル？</b></li>
+      <li>ブラウザで「IPアドレス 確認」と検索し、確認サイトに表示されるIPアドレスを見る</li>
+      <li>2つは同じ？ちがう？ → ちがうなら、ルーターが <b>NAT</b> で変換している証拠です（次の章）</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6 NAT -->
+<section id="s6">
+  <h2><span class="num">6</span>NAT／IPマスカレード <span class="en">NAT / NAPT</span></h2>
+  <p>プライベートIPのままでは、インターネットに出られません。ルーターが出口で <b>プライベートIP → グローバルIP に書きかえる</b> しくみを <span class="key">NAT</span>（ナット：Network Address Translation）といいます。</p>
+  <table>
+    <tr><th></th><th>NAT（基本のNAT）</th><th>IPマスカレード（NAPT）</th></tr>
+    <tr><td>変換するもの</td><td><b>IPアドレスだけ</b></td><td><b>IPアドレス＋ポート番号</b></td></tr>
+    <tr><td>グローバルIP1つで</td><td>同時に通信できるのは <b>1台</b></td><td><b>何台でも</b>同時に通信できる</td></tr>
+    <tr><td>たとえ</td><td>会社の代表電話を、1人ずつ順番に使う</td><td>代表電話＋<b>内線番号</b>で、みんな同時に使える</td></tr>
+    <tr><td>使われる場所</td><td>サーバー公開など、1対1で対応させたいとき</td><td><b>家庭や学校のルーターのほとんど</b></td></tr>
+  </table>
+  <p style="font-size:.9rem">※ NAPT ＝ Network Address Port Translation。Linux では「IPマスカレード」と呼ぶので、日本ではこの名前がよく使われます。</p>
+
+  <h3>▶ アニメーション：IPマスカレードの動き</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 840 170" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="20" width="300" height="140" rx="14" fill="#fbefcc" stroke="#a16207" stroke-dasharray="6"/>
+      <text x="20" y="40" font-size="13" fill="#a16207">LAN（プライベートIP）</text>
+      <rect x="30" y="60" width="150" height="36" rx="6" fill="#1f4e79"/><text x="105" y="83" text-anchor="middle" fill="#fff" font-size="12">PC-A 192.168.1.10</text>
+      <rect x="30" y="110" width="150" height="36" rx="6" fill="#1f4e79"/><text x="105" y="133" text-anchor="middle" fill="#fff" font-size="12">PC-B 192.168.1.11</text>
+      <circle cx="390" cy="95" r="44" fill="#a16207"/><text x="390" y="90" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">ルーター</text>
+      <text x="390" y="107" text-anchor="middle" fill="#fff" font-size="10">198.51.100.1</text>
+      <line x1="180" y1="78" x2="346" y2="92" stroke="#555" stroke-width="2"/><line x1="180" y1="128" x2="346" y2="100" stroke="#555" stroke-width="2"/>
+      <line x1="434" y1="95" x2="620" y2="95" stroke="#555" stroke-width="2"/>
+      <text x="530" y="85" text-anchor="middle" font-size="13" fill="#555">☁ インターネット</text>
+      <rect x="620" y="72" width="210" height="46" rx="6" fill="#0f766e"/><text x="725" y="93" text-anchor="middle" fill="#fff" font-size="12">Webサーバー</text><text x="725" y="110" text-anchor="middle" fill="#fff" font-size="12">203.0.113.5:443</text>
+    </svg>
+  </figure>
+  <div class="noprint center"><button onclick="natStep()">次へ ▶</button> <button class="ghost" onclick="natReset()">リセット</button></div>
+  <div class="natpk" id="natpk"></div>
+  <div class="natmsg" id="natmsg">「次へ」を押すと、パケットの送信元／宛先がどう書きかわるか見られます。</div>
+  <h4 style="margin:6px 0 0;color:var(--main)">ルーターの変換表（NAPTテーブル）</h4>
+  <table id="nattbl"><tr><th>LAN側（プライベートIP:ポート）</th><th>インターネット側（グローバルIP:ポート）</th></tr></table>
+  <div class="point">ポート番号を書きかえて区別するから、<b>PC-A も PC-B も同じポート 50001 を使っていても、返事をまちがえずに届けられます。</b></div>
+</section>
+
+<!-- 7 IPv6 -->
+<section id="s7">
+  <h2><span class="num">7</span>IPv6 <span class="en">Internet Protocol version 6</span></h2>
+  <p>IPv4 のアドレスは 2<sup>32</sup> ＝ 約 <b>43億個</b>。世界の人口より少なく、スマホやIoTが増えて <b>足りなくなりました（IPv4アドレス枯渇）</b>。そこで作られたのが <span class="key">IPv6</span> です。</p>
+  <table>
+    <tr><th></th><th>IPv4</th><th>IPv6</th></tr>
+    <tr><td>長さ</td><td><b>32ビット</b></td><td><b>128ビット</b></td></tr>
+    <tr><td>アドレスの数</td><td>約43億（4.3×10<sup>9</sup>）</td><td>約340澗（3.4×10<sup>38</sup>）… 地球の砂粒より多い</td></tr>
+    <tr><td>書き方</td><td>10進数を「.」で4つに区切る<br><span class="mono">192.168.1.20</span></td><td>16進数4けたを「:」で8つに区切る<br><span class="mono">2001:0db8:0000:0000:0000:0000:0000:0001</span></td></tr>
+    <tr><td>NAT</td><td>ほぼ必須</td><td>アドレスが十分あるので基本的に不要</td></tr>
+    <tr><td>ブロードキャスト</td><td>あり</td><td>なし（マルチキャストで代用）</td></tr>
+  </table>
+
+  <h3>▶ 省略のルール</h3>
+  <ol>
+    <li>各グループの <b>先頭の0は省略</b> できる（<span class="mono">0db8 → db8</span>、<span class="mono">0000 → 0</span>）</li>
+    <li><b>0だけのグループが続くところ</b> は <span class="mono"><b>::</b></span> にまとめられる。ただし <b>1つのアドレスで1回だけ</b></li>
+  </ol>
+  <div class="calc">
+    <div class="row">IPv6アドレス：<input type="text" id="v6in" value="2001:0db8:0000:0000:0000:0000:0000:0001" size="44"> <button onclick="v6go()">省略する</button></div>
+    <div class="v6steps" id="v6out"></div>
+    <div class="noprint center" style="font-size:.85rem">ためしてみよう：
+      <button class="ghost" onclick="v6set('fe80:0000:0000:0000:0a1b:2c3d:0000:0001')">例1</button>
+      <button class="ghost" onclick="v6set('2001:0db8:0000:0001:0000:0000:0000:0abc')">例2</button>
+      <button class="ghost" onclick="v6set('0000:0000:0000:0000:0000:0000:0000:0001')">例3</button>
+    </div>
+  </div>
+
+  <h3>▶ IPv6アドレスの種類</h3>
+  <table>
+    <tr><th>種類</th><th>始まり</th><th>IPv4 でいうと</th></tr>
+    <tr><td>グローバルユニキャストアドレス</td><td class="mono">2000::/3（2 や 3 で始まる）</td><td>グローバルIP</td></tr>
+    <tr><td>ユニークローカルアドレス</td><td class="mono">fc00::/7（fd で始まる）</td><td>プライベートIP</td></tr>
+    <tr><td>リンクローカルアドレス</td><td class="mono">fe80::/10</td><td>同じLANの中だけで使う（自動で付く）</td></tr>
+    <tr><td>ループバックアドレス</td><td class="mono">::1</td><td>127.0.0.1（自分自身）</td></tr>
+  </table>
+  <div class="hands">
+    <b>💻 手を動かそう：自分の IPv6 アドレスを見る</b>
+<pre><span class="cmd">C:\&gt; ipconfig</span>
+   <span class="hl">リンクローカル IPv6 アドレス. . . . .: fe80::1a2b:3c4d:5e6f:7a8b%12</span>
+   IPv4 アドレス . . . . . . . . . . . .: 192.168.1.20
+
+<span class="cmd">C:\&gt; ping ::1</span>          <span class="cm">← IPv6 のループバック（自分自身）に ping</span></pre>
+    <ul style="margin:4px 0">
+      <li><span class="mono">fe80::</span> で始まるアドレスは、ほとんどのパソコンに <b>自動で</b> 付いています。</li>
+      <li><span class="mono">2</span> で始まる IPv6 アドレスもあれば、IPv6 でインターネットにつながっています。</li>
+      <li>最後の <span class="mono">%12</span> は「どのアダプターか」を表す番号です（アドレスの一部ではありません）。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 DHCP -->
+<section id="s8">
+  <h2><span class="num">8</span>DHCP <span class="en">Dynamic Host Configuration Protocol</span></h2>
+  <p>Wi-Fiにつなぐだけで使えるのは、<span class="key">DHCP</span> が <b>IPアドレスなどの設定を自動で配ってくれる</b> からです。手で1台ずつ設定する必要がありません。</p>
+  <div class="analogy">
+    <div><span class="big">🏨</span><b>ホテルのフロント</b><br>＝ DHCPサーバー</div>
+    <div><span class="big">🔑</span><b>部屋の鍵を借りる</b><br>＝ IPアドレスを借りる</div>
+    <div><span class="big">⏰</span><b>チェックアウトの時間</b><br>＝ リース期間（返す期限）</div>
+  </div>
+  <h3>▶ DHCPでもらえるもの</h3>
+  <p>IPアドレス／サブネットマスク／デフォルトゲートウェイ／DNSサーバーのアドレス／リース期間</p>
+
+  <h3>▶ 4回のやりとり：DORA（ドラ）</h3>
+  <table class="seq">
+    <tr><th class="c">順番</th><th>メッセージ</th><th class="c">向き</th><th>意味（たとえ）</th></tr>
+    <tr><td class="c">1</td><td><b>D</b>iscover（発見）</td><td class="c">PC → 全員</td><td>「DHCPサーバーさん、いますか？」（まだIPがないので<b>ブロードキャスト</b>で全員に聞く）</td></tr>
+    <tr><td class="c">2</td><td><b>O</b>ffer（提案）</td><td class="c">サーバー → PC</td><td>「192.168.1.20 はどうですか？」</td></tr>
+    <tr><td class="c">3</td><td><b>R</b>equest（要求）</td><td class="c">PC → サーバー</td><td>「では、それをください」</td></tr>
+    <tr><td class="c">4</td><td><b>A</b>ck（承認）</td><td class="c">サーバー → PC</td><td>「どうぞ。期限は24時間です」</td></tr>
+  </table>
+  <div class="tip">家庭では、<b>ルーターがDHCPサーバーの役</b>もしています。DHCPは UDP の 67番（サーバー）・68番（クライアント）ポートを使います。</div>
+  <div class="hands">
+    <b>💻 手を動かそう：DHCPの情報を見る</b>
+<pre><span class="cmd">C:\&gt; ipconfig /all</span>
+   <span class="hl">DHCP 有効 . . . . . . . . . . . . . .: はい</span>
+   IPv4 アドレス . . . . . . . . . . . .: 192.168.1.20(優先)
+   <span class="hl">リース取得. . . . . . . . . . . . . .: 2026年12月7日 9:00:12</span>
+   <span class="hl">リースの有効期限. . . . . . . . . . .: 2026年12月8日 9:00:12</span>
+   <span class="hl">DHCP サーバー . . . . . . . . . . . .: 192.168.1.1</span>
+   DNS サーバー. . . . . . . . . . . . .: 192.168.1.1</pre>
+    <ul style="margin:4px 0">
+      <li>リースの期間は何時間？ DHCPサーバーのアドレスは、デフォルトゲートウェイと同じ？</li>
+      <li>（先生の指示があるときだけ）<code>ipconfig /renew</code> で、もう一度IPアドレスをもらい直せます。</li>
+    </ul>
+  </div>
+  <div class="warn"><code>ipconfig /release</code> を実行すると IPアドレスを返してしまい、<b>ネットがつながらなくなります</b>。授業中は使わないでください。</div>
+</section>
+
+<!-- 9 PPPoE -->
+<section id="s9">
+  <h2><span class="num">9</span>PPPoE <span class="en">PPP over Ethernet</span></h2>
+  <p>家で光回線を使うとき、ルーターに <b>プロバイダーのユーザーIDとパスワード</b> を設定したことはありますか？ それが <span class="key">PPPoE</span>（ピーピーピーオーイー）です。</p>
+  <ul>
+    <li><b>PPP</b>：電話回線の時代に使われた、<b>1対1で接続して、IDとパスワードで本人確認（認証）する</b> プロトコル</li>
+    <li><b>PPPoE</b>：その PPP を <b>イーサネット（LAN）の上で</b> 使えるようにしたもの</li>
+    <li>認証が成功すると、プロバイダーから <b>グローバルIPアドレス</b> がもらえて、インターネットに出られる</li>
+  </ul>
+  <table>
+    <tr><th></th><th>PPPoE</th><th>IPoE（アイピーオーイー）</th></tr>
+    <tr><td>本人確認</td><td>ユーザーID・パスワードで認証</td><td>回線そのもので判断（ID・パスワード不要）</td></tr>
+    <tr><td>速さ</td><td>夜など混む時間に、途中の装置で渋滞しやすい</td><td>混みにくく、速い</td></tr>
+    <tr><td>主な使われ方</td><td>以前からの光回線（IPv4）</td><td>新しい光回線（IPv6 が中心）</td></tr>
+  </table>
+  <div class="tip">PPPoE はルーターが自動で行うので、パソコンでコマンドを打って試すことはほとんどありません。家のルーターの設定画面に「PPPoE」「接続ID」などの項目があるか、見てみましょう。</div>
+</section>
+
+<!-- 10 DNS -->
+<section id="s10">
+  <h2><span class="num">10</span>DNS <span class="en">Domain Name System</span></h2>
+  <p>人間は <b>www.example.com</b> のような名前（ドメイン名）が覚えやすく、コンピューターは <b>IPアドレス</b> で通信します。
+  ドメイン名を IPアドレスに変換するしくみが <span class="key">DNS</span> です（これを <b>名前解決</b> といいます）。</p>
+  <div class="analogy">
+    <div><span class="big">📱</span><b>スマホの連絡先</b><br>「ママ」をタップ</div>
+    <div><span class="big">🔍</span><b>DNS</b><br>連絡先から番号を調べる</div>
+    <div><span class="big">☎️</span><b>電話番号で発信</b><br>＝ IPアドレスで通信</div>
+  </div>
+  <h3>▶ 名前解決の流れ</h3>
+  <ol>
+    <li>PC「www.example.com の IPアドレスは？」→ <b>DNSキャッシュサーバー</b>（プロバイダーや学校のDNS）にたずねる</li>
+    <li>キャッシュサーバーは、知らなければ <b>ルートサーバー → .com のサーバー → example.com のサーバー</b> の順に聞きに行く</li>
+    <li>答え「93.184.215.14」をPCに返す。次に聞かれたときのために <b>しばらく覚えておく（キャッシュ）</b></li>
+  </ol>
+  <table>
+    <tr><th>レコード（DNSに登録する情報）</th><th>意味</th></tr>
+    <tr><td class="mono">A</td><td>ドメイン名 → IPv4アドレス</td></tr>
+    <tr><td class="mono">AAAA</td><td>ドメイン名 → IPv6アドレス</td></tr>
+    <tr><td class="mono">CNAME</td><td>別名（ニックネーム）</td></tr>
+    <tr><td class="mono">MX</td><td>そのドメインのメールを受け取るサーバー</td></tr>
+  </table>
+  <div class="hands">
+    <b>💻 手を動かそう：名前解決をしてみる</b>
+<pre><span class="cmd">C:\&gt; nslookup www.google.com</span>
+サーバー:  UnKnown
+Address:  192.168.1.1           <span class="cm">← 問い合わせたDNSサーバー</span>
+
+権限のない回答:
+名前:    www.google.com
+<span class="hl">Addresses:  2404:6800:4004:827::2004   ← AAAAレコード（IPv6）
+          142.250.196.100            ← Aレコード（IPv4）</span>
+
+<span class="cmd">C:\&gt; ipconfig /displaydns</span>    <span class="cm">← 自分のPCが覚えているDNSキャッシュを見る</span></pre>
+    <ul style="margin:4px 0">
+      <li>自分の国でよく使うWebサイトの名前を <code>nslookup</code> してみよう。IPv6 のアドレスも返ってくる？</li>
+      <li>PowerShell なら <code>Resolve-DnsName www.google.com</code> でも調べられます。</li>
+      <li>「権限のない回答」＝キャッシュサーバーが代わりに答えた、という意味です。</li>
+    </ul>
+  </div>
+  <div class="tip">DNS は主に UDP の <b>53番ポート</b> を使います。DNSが止まると、インターネットにつながっていても「名前」でWebサイトが開けなくなります。</div>
+</section>
+
+<!-- 11 tools -->
+<section id="s11">
+  <h2><span class="num">11</span>ネットワーク管理ツール <span class="en">Network Tools</span></h2>
+  <p>ネットワークの調子を調べたり、トラブルの原因を探したりするための道具です。<b>Windowsで使えるものは実際に試しましょう。</b></p>
+  <table class="tools">
+    <tr><th>ツール</th><th>何をする？</th><th class="c">Windows</th><th>Windowsでの使い方・代わり</th></tr>
+    <tr><td><b>ICMP</b></td><td>エラーや到達確認を伝えるプロトコル（L3）。ping・tracert の中身</td><td class="ok">○</td><td>ping・tracert で使われている</td></tr>
+    <tr><td><b>ping</b></td><td>相手に届くか、何ミリ秒かかるかを調べる</td><td class="ok">○</td><td><code>ping www.google.com</code></td></tr>
+    <tr><td><b>tracert</b></td><td>相手までに通る <b>ルーターの道順</b> を調べる</td><td class="ok">○</td><td><code>tracert -d 8.8.8.8</code></td></tr>
+    <tr><td><b>traceroute</b></td><td>tracert と同じ（Linux・Mac の名前）</td><td class="ng">×</td><td>Windows では <b>tracert</b> を使う</td></tr>
+    <tr><td><b>netstat</b></td><td>通信の状態・ポート・ルーティングテーブルを見る</td><td class="ok">○</td><td><code>netstat -an</code>、<code>netstat -r</code></td></tr>
+    <tr><td><b>ip</b></td><td>Linux でIPアドレス・経路・ARPなどをまとめて確認・設定</td><td class="ng">×</td><td><code>ipconfig</code>・<code>route print</code>・<code>arp -a</code> で代わりに見られる</td></tr>
+    <tr><td><b>ss</b></td><td>Linux で通信・ポートの状態を見る（netstat の新しい版）</td><td class="ng">×</td><td><code>netstat</code> を使う</td></tr>
+    <tr><td><b>dig</b></td><td>DNS を詳しく調べる（Linux・Mac）</td><td class="ng">×</td><td><code>nslookup</code> か PowerShell の <code>Resolve-DnsName</code> を使う</td></tr>
+    <tr><td><b>SNMP</b></td><td>ルーターやスイッチなど <b>たくさんの機器を1か所から監視・管理</b> するプロトコル</td><td class="mid">△</td><td>監視用ソフトとセットで使うもの。授業では試さず、しくみだけ覚える</td></tr>
+  </table>
+
+  <h3>▶ Windowsで試そう① ping（ICMP）</h3>
+  <div class="hands">
+    <b>💻 届くかな？</b>
+<pre><span class="cmd">C:\&gt; ping www.google.com</span>
+www.google.com [142.250.196.100]に ping を送信しています 32 バイトのデータ:
+142.250.196.100 からの応答: バイト数 =32 <span class="hl">時間 =8ms</span> <span class="hl">TTL=117</span>
+...
+    パケット数: 送信 = 4、受信 = 4、<span class="hl">損失 = 0 (0% の損失)</span></pre>
+    <ul style="margin:4px 0">
+      <li><b>時間</b>：往復にかかった時間。自分の国のWebサイトにも ping して、<b>日本との距離で時間がどう変わるか</b> 比べよう。</li>
+      <li><b>TTL</b>：ルーターを1つ通るたびに1ずつ減る数。0になると捨てられる（ぐるぐる回り続けるのを防ぐ）。</li>
+      <li>「要求がタイムアウトしました」＝届かない、または相手が ping に答えない設定。</li>
+    </ul>
+  </div>
+
+  <h3>▶ Windowsで試そう② tracert（道順を調べる）</h3>
+  <div class="hands">
+    <b>💻 世界の旅をしてみよう</b>
+<pre><span class="cmd">C:\&gt; tracert -d -h 15 8.8.8.8</span>      <span class="cm">-d：名前を調べない（速くなる）  -h 15：最大15ルーターまで</span>
+  1     1 ms     1 ms     1 ms  192.168.1.1     <span class="cm">← 自分の家・学校のルーター</span>
+  2     5 ms     4 ms     5 ms  10.10.0.1
+  3     *        *        *     要求がタイムアウトしました。   <span class="cm">← 答えないルーター</span>
+  4     9 ms     8 ms     9 ms  72.14.xx.xx
+  5    10 ms     9 ms    10 ms  8.8.8.8         <span class="cm">← ゴール！</span></pre>
+    <ul style="margin:4px 0">
+      <li>1行が1つのルーター。<b>何個のルーターを通ってゴールに着いた？</b></li>
+      <li>自分の国の大学や新聞社のサイトに tracert すると、<b>途中で時間が急に増えるところ</b>があります。そこが海底ケーブルで海をわたるところかもしれません。</li>
+      <li>しくみ：TTL を 1, 2, 3 … と増やしながら送り、ルーターから返ってくる ICMP のエラー（時間切れ）で、道順を1つずつ調べています。</li>
+    </ul>
+  </div>
+
+  <h3>▶ Windowsで試そう③ netstat（状態を見る）</h3>
+  <div class="hands">
+    <b>💻 いまの通信と、道案内の表を見る</b>
+<pre><span class="cmd">C:\&gt; netstat -an</span>     <span class="cm">← すべての通信とポートを数字で表示</span>
+  TCP    0.0.0.0:135          0.0.0.0:0              <span class="hl">LISTENING</span>     <span class="cm">← 受付中（待っている）</span>
+  TCP    192.168.1.20:52341   142.250.196.110:443    <span class="hl">ESTABLISHED</span>   <span class="cm">← 通信中</span>
+
+<span class="cmd">C:\&gt; netstat -r</span>      <span class="cm">← ルーティングテーブル（route print と同じ）</span>
+ネットワーク宛先    ネットマスク          ゲートウェイ       インターフェイス
+<span class="hl">        0.0.0.0          0.0.0.0      192.168.1.1     192.168.1.20</span>   <span class="cm">← 知らない宛先は全部ルーターへ</span>
+    192.168.1.0    255.255.255.0         リンク上     192.168.1.20</pre>
+    <ul style="margin:4px 0">
+      <li><span class="mono">0.0.0.0 / 0.0.0.0</span> の行が <b>デフォルトルート</b>。ゲートウェイは <code>ipconfig</code> のデフォルトゲートウェイと同じ？</li>
+      <li>LISTENING と ESTABLISHED は、それぞれいくつある？</li>
+    </ul>
+  </div>
+
+  <h3>▶ Windowsで試そう④ nslookup（dig の代わり）</h3>
+  <div class="hands">
+    <b>💻 メールサーバーを調べる</b>
+<pre><span class="cmd">C:\&gt; nslookup -type=mx gmail.com</span>   <span class="cm">← MXレコード（メールの受け取り先）を調べる</span></pre>
+    DNSの章の <code>nslookup</code> とあわせて試しましょう。Linux の <code>dig gmail.com MX</code> と同じことができます。
+  </div>
+
+  <div class="tip">
+    <b>ip・ss・dig・traceroute を使ってみたい人へ</b>：これらは Linux のコマンドです。Windows に <b>WSL</b>（Windows で Linux を動かすしくみ）を入れると使えます（dig は追加のインストールが必要）。
+    SNMP は、ネットワーク管理者が監視ソフト（マネージャー）から、各機器（エージェント）の状態を UDP 161番で集めるしくみです。異常があると機器のほうから知らせる（トラップ：UDP 162番）こともできます。
+  </div>
+  <div class="teacher">学校のネットワークでは ping や tracert が途中で止められている場合がある。事前に教室で試しておき、だめならスマホのテザリングで見せる。</div>
+</section>
+
+<!-- 12 quiz -->
+<section class="quiz" id="s12">
+  <h2><span class="num">12</span>まとめクイズ <span class="en">Final Quiz</span></h2>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+  <div class="noprint center"><button class="ghost" onclick="buildQuiz()">もう一度</button></div>
+</section>
+
+<section>
+  <h2><span class="num">★</span>用語集 <span class="en">Glossary</span></h2>
+  <div class="glossary">
+    <div><b>サブネットマスク</b> (subnet mask)：ネットワーク部とホスト部の境目を表す</div>
+    <div><b>CIDR</b>（サイダー）：/24 のように自由な長さで区切る方法</div>
+    <div><b>ネットワークアドレス</b>：ホスト部が全部0。ネットワークそのもの</div>
+    <div><b>ブロードキャストアドレス</b>：ホスト部が全部1。全員あて</div>
+    <div><b>アドレスクラス</b>：昔の区切り方（A〜E）</div>
+    <div><b>NAT</b>：プライベートIP ⇔ グローバルIP の変換</div>
+    <div><b>IPマスカレード / NAPT</b>：IPアドレス＋ポート番号の変換</div>
+    <div><b>IPv6</b>：128ビットの新しいIPアドレス</div>
+    <div><b>DHCP</b>：IPアドレスなどを自動で配るしくみ</div>
+    <div><b>リース</b> (lease)：IPアドレスを借りる期間</div>
+    <div><b>PPPoE</b>：ID・パスワードで認証してプロバイダーにつなぐ</div>
+    <div><b>DNS</b>：ドメイン名 → IPアドレスの変換（名前解決）</div>
+    <div><b>ICMP</b>：到達確認やエラーを伝えるプロトコル</div>
+    <div><b>TTL</b> (Time To Live)：パケットの寿命</div>
+    <div><b>ルーティングテーブル</b>：ルーターやPCが持つ道案内の表</div>
+    <div><b>SNMP</b>：ネットワーク機器を監視・管理するプロトコル</div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ===== ビットゲーム ===== */
+const W = [128, 64, 32, 16, 8, 4, 2, 1];
+const bitState = Array(8).fill(0);
+let target = 0;
+document.getElementById("bitgame").innerHTML = W.map((w, i) => `<div class="bit" data-i="${i}"><small>${w}</small><b>0</b></div>`).join("");
+document.querySelectorAll("#bitgame .bit").forEach(el => el.onclick = () => {
+  const i = +el.dataset.i; bitState[i] ^= 1;
+  el.classList.toggle("on", !!bitState[i]); el.querySelector("b").textContent = bitState[i];
+  showBit();
+});
+function showBit() {
+  const v = bitState.reduce((s, b, i) => s + b * W[i], 0);
+  document.getElementById("bitval").innerHTML = `${bitState.join("")} ＝ <span style="color:var(--l3)">${v}</span>` + (v === target ? "　🎉 正解！" : "");
+}
+function newTarget() {
+  const pool = [192, 168, 255, 128, 224, 240, 172, 10, 100, 64, 252, 20];
+  let t; do { t = pool[Math.floor(Math.random() * pool.length)]; } while (t === target);
+  target = t; document.getElementById("target").textContent = t; showBit();
+}
+newTarget();
+
+/* ===== 2進数変換 ===== */
+function parseIp(s) {
+  const v = s.trim().split(".");
+  if (v.length !== 4 || v.some(x => !/^\d{1,3}$/.test(x) || +x > 255)) return null;
+  return v.map(Number);
+}
+function ipKind(n) {
+  if (n[0] === 127) return "ループバックアドレス（自分自身）";
+  if (n[0] === 10 || (n[0] === 172 && n[1] >= 16 && n[1] <= 31) || (n[0] === 192 && n[1] === 168)) return "プライベートIPアドレス";
+  if (n[0] >= 224) return "マルチキャスト／予約アドレス";
+  return "グローバルIPアドレス";
+}
+function toBin() {
+  const n = parseIp(document.getElementById("ipin").value);
+  const box = document.getElementById("binbox"), msg = document.getElementById("binmsg");
+  if (!n) { box.innerHTML = ""; msg.textContent = "0〜255 の数を4つ、ドットで区切って入力してください（例 192.168.1.20）。"; return; }
+  box.innerHTML = n.map(x => `<div class="oct"><small>${x}</small>${x.toString(2).padStart(8, "0")}</div>`).join("");
+  msg.innerHTML = `種類：<b>${ipKind(n)}</b>（くわしくは5章）`;
+}
+toBin();
+
+/* ===== サブネット計算機 ===== */
+const toInt = n => ((n[0] << 24) | (n[1] << 16) | (n[2] << 8) | n[3]) >>> 0;
+const toDot = x => [x >>> 24, (x >>> 16) & 255, (x >>> 8) & 255, x & 255].join(".");
+function binRow(x, p) {
+  let s = "";
+  for (let i = 0; i < 32; i++) {
+    const b = (x >>> (31 - i)) & 1;
+    s += i < p ? `<span class="nb">${b}</span>` : b;
+    if (i % 8 === 7 && i < 31) s += ".";
+  }
+  return s;
+}
+function subnet() {
+  const p = +document.getElementById("sp").value;
+  document.getElementById("spv").textContent = p;
+  const n = parseIp(document.getElementById("sip").value);
+  const tbl = document.getElementById("sbin"), res = document.getElementById("sres");
+  if (!n) { tbl.innerHTML = ""; res.innerHTML = "<div>IPアドレスを正しく入力してください</div>"; return; }
+  const ip = toInt(n), mask = (0xFFFFFFFF << (32 - p)) >>> 0, net = (ip & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
+  tbl.innerHTML =
+    `<tr><td>IPアドレス</td><td>${toDot(ip)}</td><td>${binRow(ip, p)}</td></tr>` +
+    `<tr><td>サブネットマスク</td><td>${toDot(mask)}</td><td>${binRow(mask, p)}</td></tr>` +
+    `<tr><td><b>AND の結果</b><br>＝ネットワークアドレス</td><td><b>${toDot(net)}</b></td><td>${binRow(net, p)}</td></tr>`;
+  res.innerHTML =
+    `<div>ネットワークアドレス<b>${toDot(net)}/${p}</b></div>` +
+    `<div>ブロードキャストアドレス<b>${toDot(bc)}</b></div>` +
+    `<div>サブネットマスク<b>${toDot(mask)}</b></div>` +
+    `<div>使えるアドレス<b>${toDot(net + 1)}<br>〜 ${toDot(bc - 1)}</b></div>` +
+    `<div>ホスト部のビット数<b>${32 - p} ビット</b></div>` +
+    `<div>接続できるホスト数<b>2<sup>${32 - p}</sup> − 2 ＝ ${(2 ** (32 - p) - 2).toLocaleString()} 台</b></div>`;
+}
+document.getElementById("sp").oninput = subnet;
+document.getElementById("sip").oninput = subnet;
+subnet();
+
+/* ===== クラス当てゲーム ===== */
+let cgAns = "", cgOk = 0, cgN = 0, cgDone = false;
+function classOf(a) { return a < 128 ? "A" : a < 192 ? "B" : a < 224 ? "C" : a < 240 ? "D" : "E"; }
+function newClassQ() {
+  const ranges = [[1, 126], [128, 191], [192, 223], [224, 239], [240, 254]];
+  const r = ranges[Math.random() < .85 ? Math.floor(Math.random() * 3) : 3 + Math.floor(Math.random() * 2)];
+  const a = r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1));
+  const ip = [a, ...[0, 0, 0].map(() => Math.floor(Math.random() * 256))].join(".");
+  cgAns = classOf(a); cgDone = false;
+  document.getElementById("cgip").textContent = ip;
+  document.getElementById("cgmsg").textContent = "";
+  document.getElementById("cgopts").innerHTML = ["A", "B", "C", "D", "E"].map(c => `<button data-c="${c}">クラス${c}</button>`).join("");
+  document.querySelectorAll("#cgopts button").forEach(b => b.onclick = () => {
+    if (cgDone) return; cgDone = true; cgN++;
+    const ok = b.dataset.c === cgAns; if (ok) cgOk++;
+    b.classList.add(ok ? "ok" : "ng");
+    document.querySelector(`#cgopts button[data-c="${cgAns}"]`).classList.add("ok");
+    const a = +document.getElementById("cgip").textContent.split(".")[0];
+    document.getElementById("cgmsg").innerHTML = (ok ? "⭕ 正解！" : "❌ ざんねん。") + ` 最初の数字 ${a} ＝ 2進数 <span class="mono">${a.toString(2).padStart(8, "0")}</span> → クラス${cgAns}`;
+    document.getElementById("cgscore").textContent = `${cgOk} / ${cgN} 正解`;
+  });
+}
+newClassQ();
+
+/* ===== NAT アニメーション ===== */
+const NAT = [
+  { pk: [["src", "送信元 192.168.1.10:50001"], ["dst", "宛先 203.0.113.5:443"], ["data", "データ"]], chg: [],
+    msg: "① PC-A が Webサーバーへ送ります。送信元はプライベートIPです。", row: null },
+  { pk: [["src", "送信元 198.51.100.1:60001"], ["dst", "宛先 203.0.113.5:443"], ["data", "データ"]], chg: [0],
+    msg: "② ルーターが <b>送信元のIPアドレスとポート番号</b> をグローバルIPに書きかえ、変換表に記録します。", row: ["192.168.1.10:50001", "198.51.100.1:60001"] },
+  { pk: [["src", "送信元 192.168.1.11:50001"], ["dst", "宛先 203.0.113.5:443"], ["data", "データ"]], chg: [],
+    msg: "③ PC-B も同じサーバーへ。たまたま<b>同じポート 50001</b> を使っています。", row: null },
+  { pk: [["src", "送信元 198.51.100.1:60002"], ["dst", "宛先 203.0.113.5:443"], ["data", "データ"]], chg: [0],
+    msg: "④ ルーターは <b>別のポート 60002</b> に書きかえて区別します。", row: ["192.168.1.11:50001", "198.51.100.1:60002"] },
+  { pk: [["src", "送信元 203.0.113.5:443"], ["dst", "宛先 198.51.100.1:60002"], ["data", "返事"]], chg: [],
+    msg: "⑤ サーバーからの返事が来ました。宛先はグローバルIPの <b>ポート 60002</b>。", row: null },
+  { pk: [["src", "送信元 203.0.113.5:443"], ["dst", "宛先 192.168.1.11:50001"], ["data", "返事"]], chg: [1],
+    msg: "⑥ ルーターは変換表で 60002 ＝ PC-B と調べ、<b>宛先を書きもどして</b> PC-B に届けます。🎉", row: "hl1" },
+];
+let natI = 0;
+function natStep() {
+  if (natI >= NAT.length) { natReset(); return; }
+  const s = NAT[natI];
+  document.getElementById("natpk").innerHTML = s.pk.map((p, k) => `<span class="${p[0]}${s.chg.includes(k) ? " chg" : ""}">${p[1]}</span>`).join("");
+  document.getElementById("natmsg").innerHTML = s.msg;
+  const t = document.getElementById("nattbl");
+  t.querySelectorAll("tr").forEach(r => r.classList.remove("new"));
+  if (Array.isArray(s.row)) t.insertAdjacentHTML("beforeend", `<tr class="new"><td>${s.row[0]}</td><td>${s.row[1]}</td></tr>`);
+  if (s.row === "hl1") t.rows[2].classList.add("new");
+  natI++;
+}
+function natReset() {
+  natI = 0;
+  document.getElementById("natpk").innerHTML = "";
+  document.getElementById("natmsg").innerHTML = "「次へ」を押すと、パケットの送信元／宛先がどう書きかわるか見られます。";
+  const t = document.getElementById("nattbl"); while (t.rows.length > 1) t.deleteRow(1);
+}
+
+/* ===== IPv6 省略 ===== */
+function expand6(s) {
+  s = s.trim().toLowerCase();
+  if (!/^[0-9a-f:]+$/.test(s)) return null;
+  const parts = s.split("::");
+  if (parts.length > 2) return null;
+  const head = parts[0] ? parts[0].split(":") : [];
+  const tail = parts.length === 2 && parts[1] ? parts[1].split(":") : [];
+  let g;
+  if (parts.length === 1) g = head;
+  else { const fill = 8 - head.length - tail.length; if (fill < 1) return null; g = [...head, ...Array(fill).fill("0"), ...tail]; }
+  if (g.length !== 8 || g.some(x => !/^[0-9a-f]{1,4}$/.test(x))) return null;
+  return g.map(x => x.padStart(4, "0"));
+}
+function v6go() {
+  const out = document.getElementById("v6out");
+  const g = expand6(document.getElementById("v6in").value);
+  if (!g) { out.innerHTML = "<div>正しい IPv6 アドレスを入力してください（16進数4けた×8グループ）</div>"; return; }
+  const g1 = g.map(x => x.replace(/^0+(?=.)/, ""));
+  let best = -1, bestLen = 1;
+  for (let i = 0; i < 8;) {
+    if (g1[i] === "0") { let j = i; while (j < 8 && g1[j] === "0") j++; if (j - i > bestLen) { best = i; bestLen = j - i; } i = j; } else i++;
+  }
+  const short = best < 0 ? g1.join(":") : g1.slice(0, best).join(":") + "::" + g1.slice(best + bestLen).join(":");
+  out.innerHTML =
+    `<div><small>省略なし（128ビット＝16進数32けた）</small><span class="v6">${g.join(":")}</span></div>` +
+    `<div><small>ルール1：先頭の0を省略</small><span class="v6">${g1.join(":")}</span></div>` +
+    `<div><small>ルール2：0のグループが続くところを :: に（いちばん長いところ1回だけ）</small><span class="v6"><b>${short}</b></span>` +
+    (best < 0 ? "<small>（0が2つ以上続くグループがないので、:: は使いません）</small>" : "") + "</div>";
+}
+function v6set(s) { document.getElementById("v6in").value = s; v6go(); }
+v6go();
+
+/* ===== まとめクイズ ===== */
+const QUIZ = [
+  ["192.168.1.0/26 に接続できるホスト数は？", ["30台", "62台", "64台", "126台"], 1, "ホスト部 6ビット → 2⁶ − 2 ＝ 62台。"],
+  ["サブネットマスク 255.255.255.0 をプレフィックスで書くと？", ["/8", "/16", "/24", "/32"], 2, "1が24個並ぶので /24。"],
+  ["172.20.1.1 は何クラス？", ["クラスA", "クラスB", "クラスC", "クラスD"], 1, "最初の数字 128〜191 はクラスB（しかもプライベートIP）。"],
+  ["プライベートIPアドレスはどれ？", ["8.8.8.8", "172.16.5.1", "172.32.0.1", "192.169.1.1"], 1, "172.16〜172.31 がプライベート。172.32 や 192.169 はグローバル。"],
+  ["1つのグローバルIPを複数のPCで同時に使うため、ポート番号も変換するしくみは？", ["DNS", "DHCP", "IPマスカレード（NAPT）", "ARP"], 2, "IPアドレス＋ポート番号を変換するのが NAPT（IPマスカレード）。"],
+  ["IPv6 アドレスは何ビット？", ["32ビット", "48ビット", "64ビット", "128ビット"], 3, "IPv4 は32ビット、IPv6 は128ビット。"],
+  ["2001:0db8:0000:0000:0000:0000:0000:0001 の正しい省略形は？", ["2001:db8::1", "2001:db8:0:1", "2001::db8::1", "2001:db8::0:1::"], 0, ":: は1回だけ。先頭の0も省略して 2001:db8::1。"],
+  ["IPアドレスやDNSサーバーの設定を自動で配るしくみは？", ["DNS", "DHCP", "NAT", "PPPoE"], 1, "DHCP は DORA の4回のやりとりで設定を配る。"],
+  ["ドメイン名をIPアドレスに変換するしくみは？", ["DNS", "DHCP", "SNMP", "ICMP"], 0, "DNS による「名前解決」。"],
+  ["Windows で、相手までに通るルーターの道順を調べるコマンドは？", ["traceroute", "tracert", "dig", "ss"], 1, "Windows は tracert、Linux・Mac は traceroute。"],
+  ["ping が使っているプロトコルは？", ["TCP", "UDP", "ICMP", "SNMP"], 2, "ping も tracert も ICMP を使う。"],
+];
+let answered = 0, correct = 0;
+function buildQuiz() {
+  answered = 0; correct = 0;
+  document.getElementById("score").textContent = "";
+  document.getElementById("quiz").innerHTML = QUIZ.map((q, i) =>
+    `<div class="q"><p>Q${i + 1}. ${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button data-q="${i}" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" id="fb${i}"></div></div>`).join("");
+  document.querySelectorAll("#quiz .opts button").forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.j, q = QUIZ[i];
+    if (b.parentElement.dataset.done) return;
+    b.parentElement.dataset.done = 1;
+    b.parentElement.querySelectorAll("button")[q[2]].classList.add("ok");
+    if (j !== q[2]) b.classList.add("ng"); else correct++;
+    document.getElementById("fb" + i).innerHTML = (j === q[2] ? "⭕ 正解！ " : "❌ ざんねん。 ") + q[3];
+    answered++;
+    if (answered === QUIZ.length) document.getElementById("score").textContent = `${correct} / ${QUIZ.length} 問 正解！` + (correct === QUIZ.length ? " 🎉 パーフェクト！" : "");
+  });
+}
+buildQuiz();
+</script>
+</body>
+</html>
