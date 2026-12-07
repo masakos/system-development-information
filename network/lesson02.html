@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授業資料：OSI参照モデルとLAN間接続装置</title>
+<style>
+  :root {
+    --main: #1f4e79; --accent: #e67e22; --sub: #2e8b57; --pk2: #8e44ad;
+    --bg: #f5f7fa; --line: #d0d7e2; --text: #222;
+    /* 階層カラー（層ごとの色） */
+    --l7: #0f766e; --l6: #138a80; --l5: #1b9e92; --l4: #4338ca; --l3: #a16207; --l2: #be185d; --l1: #475569;
+    --l7b: #d5f0ec; --l4b: #e3e2fb; --l3b: #fbefcc; --l2b: #fbe1ec; --l1b: #e5e9ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.8;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+  header.top { background: var(--main); color: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; }
+  header.top h1 { margin: 0 0 6px; font-size: 1.9rem; }
+  header.top p { margin: 0; opacity: .9; }
+  .en { font-size: .8em; color: #777; font-weight: normal; }
+  header.top .en { color: #cfe0f0; }
+  .goal { background: #fff; border-left: 6px solid var(--accent); border-radius: 8px; padding: 12px 18px; margin-bottom: 24px; }
+  .goal h3 { margin: 0 0 4px; color: var(--accent); }
+  .goal ul { margin: 0; padding-left: 1.3em; }
+  section {
+    background: #fff; border-radius: 14px; padding: 20px 26px; margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  section h2 { margin: 0 0 12px; font-size: 1.35rem; color: var(--main); border-bottom: 3px solid var(--main); padding-bottom: 4px; }
+  section h2 .num {
+    display: inline-block; background: var(--main); color: #fff; border-radius: 50%;
+    width: 1.6em; height: 1.6em; line-height: 1.6em; text-align: center; margin-right: .4em; font-size: .9em;
+  }
+  section h2 .time { float: right; font-size: .8rem; background: var(--accent); color: #fff; border-radius: 20px; padding: 2px 10px; margin-top: 6px; }
+  h3 { color: var(--main); margin: 18px 0 6px; font-size: 1.08rem; }
+  .key { background: linear-gradient(transparent 55%, #ffe08a 55%); font-weight: bold; padding: 0 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f8; color: var(--main); }
+  .point { background: #eef7f1; border: 2px solid var(--sub); border-radius: 10px; padding: 10px 16px; margin: 12px 0; }
+  .point::before { content: "ポイント"; display: block; font-weight: bold; color: var(--sub); }
+  .tip { background: #fff8ec; border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 14px; margin: 12px 0; font-size: .93rem; }
+  .tip::before { content: "💡 豆知識 "; font-weight: bold; color: var(--accent); }
+  .teacher { background: #f1f1f1; border-radius: 8px; padding: 6px 12px; font-size: .85rem; color: #555; margin-top: 10px; }
+  .teacher::before { content: "先生メモ："; font-weight: bold; }
+  .hands {
+    background: #eef3ff; border: 2px solid #4a6fd1; border-radius: 10px; padding: 10px 16px; margin: 14px 0;
+  }
+  .hands > b:first-child { color: #4a6fd1; display: block; font-size: 1.05rem; }
+  pre {
+    background: #1e1e1e; color: #e6e6e6; border-radius: 8px; padding: 12px 16px; overflow-x: auto;
+    font-family: "Consolas", "Menlo", monospace; font-size: .88rem; line-height: 1.5;
+  }
+  pre .cmd { color: #7fd1ff; } pre .hl { color: #ffd479; } pre .cm { color: #8a8a8a; }
+  code { background: #eef1f5; border-radius: 4px; padding: 0 4px; font-family: "Consolas", monospace; }
+  button {
+    font-family: inherit; font-size: .95rem; border: 0; border-radius: 8px; padding: 6px 14px;
+    background: var(--main); color: #fff; cursor: pointer;
+  }
+  button:hover { opacity: .85; }
+  button.ghost { background: #fff; color: var(--main); border: 2px solid var(--main); }
+  input[type=text], input[type=number] { font-size: 1rem; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; font-family: "Consolas", monospace; }
+
+  /* 授業の流れ */
+  .timeline { display: flex; gap: 4px; margin: 8px 0 0; flex-wrap: wrap; }
+  .timeline div { flex: 1 1 0; min-width: 90px; background: #eaf1f8; border-radius: 8px; padding: 6px 8px; font-size: .82rem; text-align: center; }
+  .timeline b { display: block; color: var(--main); font-size: .95rem; }
+
+  /* たとえ */
+  .analogy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .analogy div { background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; font-size: .93rem; }
+  .analogy .big { font-size: 2rem; display: block; }
+
+  /* OSI 7層 クリックカード */
+  .osi { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; align-items: start; }
+  .layers { display: flex; flex-direction: column; gap: 3px; }
+  .layer {
+    display: flex; align-items: center; gap: 10px; border-radius: 8px; padding: 7px 12px; cursor: pointer;
+    color: #fff; font-weight: bold; transition: transform .15s;
+  }
+  .layer:hover, .layer.on { transform: translateX(8px); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .layer .no { background: rgba(255,255,255,.25); border-radius: 6px; padding: 0 8px; font-size: .85rem; }
+  .layer small { font-weight: normal; opacity: .85; margin-left: auto; font-size: .78rem; }
+  .detail { background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; min-height: 260px; }
+  .detail h4 { margin: 0 0 6px; font-size: 1.15rem; }
+  .detail dl { margin: 0; display: grid; grid-template-columns: 6.5em 1fr; gap: 4px 8px; font-size: .93rem; }
+  .detail dt { font-weight: bold; color: #555; }
+  .detail dd { margin: 0; }
+
+  /* モデル比較（教科書 図1.2.9 を再現） */
+  .models { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .model h4 { text-align: center; margin: 0 0 6px; background: #555; color: #fff; border-radius: 20px; font-size: .9rem; padding: 2px; }
+  .model h4.ours { background: #4a90d9; }
+  .mcol { display: grid; grid-template-rows: repeat(7, 34px); gap: 2px; }
+  .mcell { display: flex; align-items: center; border-radius: 4px; font-size: .85rem; overflow: hidden; }
+  .mcell .n { color: #fff; width: 3.6em; text-align: center; align-self: stretch; display: flex; align-items: center; justify-content: center; font-size: .78rem; }
+  .mcell .t { padding-left: 8px; }
+
+  /* カプセル化アニメ */
+  .capsule { display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap; gap: 0; margin: 14px 0; min-height: 56px; }
+  .capsule span {
+    display: flex; align-items: center; padding: 8px 10px; font-size: .85rem; font-weight: bold; color: #fff;
+    animation: pop .4s ease;
+  }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .bits { font-family: Consolas, monospace; color: var(--l1); word-break: break-all; font-size: .85rem; text-align: center; }
+  .capmsg { text-align: center; font-size: .95rem; min-height: 1.8em; }
+
+  /* MAC/IP 比較カード */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border-radius: 12px; padding: 12px 16px; }
+  .card.mac { background: var(--l2b); border: 2px solid var(--l2); }
+  .card.ip { background: var(--l3b); border: 2px solid var(--l3); }
+  .card.port { background: var(--l4b); border: 2px solid var(--l4); }
+  .card h4 { margin: 0 0 6px; }
+  .addr { font-family: Consolas, monospace; font-size: 1.3rem; text-align: center; letter-spacing: 1px; margin: 6px 0; }
+  .addr .a { background: #fff3; border-bottom: 3px solid var(--l2); }
+  .addr .b { border-bottom: 3px dashed #888; }
+
+  /* 2進数変換 */
+  .binbox { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; font-family: Consolas, monospace; }
+  .binbox .oct { background: #fff; border: 2px solid var(--l3); border-radius: 8px; padding: 4px 8px; text-align: center; }
+  .binbox .oct small { display: block; color: #888; font-size: .75rem; }
+  .binbox .net { background: #fbefcc; }
+
+  /* 装置表（教科書 表1.3.1 を再現） */
+  .devtable { overflow-x: auto; }
+  .devtable table { font-size: .8rem; table-layout: fixed; min-width: 760px; }
+  .devtable th.dev { writing-mode: vertical-rl; text-orientation: mixed; height: 150px; vertical-align: bottom; text-align: left; background: #555; color: #fff; cursor: pointer; padding: 6px 2px; width: 34px; }
+  .devtable th.dev:hover, .devtable th.dev.on { background: var(--accent); }
+  .devtable th.lname { background: #555; color: #fff; width: 150px; vertical-align: bottom; }
+  .devtable td { height: 30px; padding: 0; }
+  .devtable td.lay { color: #fff; font-weight: bold; padding: 4px 8px; }
+  .devtable td.hit.c7 { background: var(--l7b); } .devtable td.hit.c4 { background: var(--l4b); }
+  .devtable td.hit.c3 { background: var(--l3b); } .devtable td.hit.c2 { background: var(--l2b); } .devtable td.hit.c1 { background: var(--l1b); }
+  .devtable td.hl { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+  /* 装置シミュレーター */
+  .sim { background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 14px; }
+  .sim .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sim .btns button { background: #fff; color: var(--main); border: 2px solid var(--main); }
+  .sim .btns button.on { background: var(--main); color: #fff; }
+  .frame { display: flex; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+  .frame span { padding: 8px 10px; font-size: .82rem; font-weight: bold; color: #fff; opacity: .2; transition: opacity .3s, transform .3s; text-align: center; }
+  .frame span.read { opacity: 1; transform: translateY(-4px); box-shadow: 0 3px 6px rgba(0,0,0,.3); }
+  .simtxt { font-size: .95rem; }
+
+  /* ネットワーク図 */
+  .fig { margin: 12px 0; text-align: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  .fig figcaption { font-size: .85rem; color: #666; }
+  svg text { font-family: inherit; }
+
+  /* クイズ */
+  .quiz .q { border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .quiz .q p { margin: 0 0 6px; font-weight: bold; }
+  .quiz .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quiz .opts button { background: #fff; color: var(--text); border: 2px solid var(--line); }
+  .quiz .opts button.ok { background: #2e8b57; color: #fff; border-color: #2e8b57; }
+  .quiz .opts button.ng { background: #c0392b; color: #fff; border-color: #c0392b; }
+  .quiz .fb { font-size: .9rem; margin-top: 4px; min-height: 1.4em; }
+  .score { font-size: 1.3rem; text-align: center; font-weight: bold; color: var(--main); }
+
+  /* ポート当てゲーム */
+  .portgame { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .portgame .pc { border: 2px solid var(--l4); border-radius: 10px; padding: 8px; text-align: center; background: #fff; }
+  .portgame .pc b { display: block; font-size: 1.05rem; }
+  .portgame select { font-size: .95rem; margin-top: 4px; }
+  .portgame .pc.ok { background: #e3f5ea; border-color: #2e8b57; }
+  .portgame .pc.ng { background: #fbe4e1; border-color: #c0392b; }
+
+  .glossary { columns: 2; column-gap: 28px; font-size: .93rem; }
+  .glossary div { break-inside: avoid; margin-bottom: 6px; }
+  .glossary b { color: var(--main); }
+
+  details.photo { margin-top: 10px; }
+  details.photo summary { cursor: pointer; color: var(--main); font-weight: bold; }
+  details.photo .imgs { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  details.photo figure { margin: 0; text-align: center; }
+  details.photo img { max-width: 420px; width: 100%; border: 1px solid var(--line); border-radius: 6px; transition: transform .3s; }
+
+  @media (max-width: 720px) {
+    .osi, .compare, .models { grid-template-columns: 1fr; }
+    .analogy { grid-template-columns: 1fr; }
+    .glossary { columns: 1; }
+  }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    section { box-shadow: none; border: 1px solid var(--line); page-break-inside: avoid; }
+    .teacher, button, .noprint { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>OSI参照モデルとLAN間接続装置 <span class="en">OSI Model &amp; Network Devices</span></h1>
+  <p>データは「封筒に入れて、宛名を書いて」届けられる ― MACアドレス・IPアドレス・TCP/IP・ポート番号</p>
+</header>
+
+<div class="goal">
+  <h3>今日のゴール <span class="en">Today's goals</span></h3>
+  <ul>
+    <li>OSI参照モデルの <b>7つの層</b> の名前と役割がわかる</li>
+    <li><b>MACアドレス</b>・<b>IPアドレス</b>・<b>ポート番号</b> のちがいを説明できる</li>
+    <li>リピーター・スイッチ・ルーターなどの装置が <b>どの層で動くか</b> 答えられる</li>
+  </ul>
+</div>
+
+<!-- 0 導入 -->
+<section>
+  <h2><span class="num">0</span>導入：荷物はどうやって届く？ <span class="en">Warm-up</span><span class="time">5分</span></h2>
+  <p>みなさんが<b>荷物</b> を送るとき、何が必要ですか？ ネットワークも同じです。</p>
+  <div class="analogy">
+    <div><span class="big">🏠</span><b>住所</b>（どの家？）<br>＝ <span class="key">IPアドレス</span><br><small>Address of the house</small></div>
+    <div><span class="big">🚪</span><b>部屋番号</b>（家のどの人？）<br>＝ <span class="key">ポート番号</span><br><small>Room number</small></div>
+    <div><span class="big">🚚</span><b>次の配達先</b>（となりの配送センター）<br>＝ <span class="key">MACアドレス</span><br><small>Next hop</small></div>
+  </div>
+  <p>
+    荷物を送るときは「中身 → 箱 → 伝票 → トラック」のように、<b>いくつもの段階（層）</b>があります。
+    それぞれの段階に担当者がいて、自分の仕事だけをします。この考え方を表したものが <span class="key">OSI参照モデル</span> です。
+  </p>
+  <div class="teacher">「国に荷物を送ったことがある人？」と聞いて2〜3人に答えてもらう。伝票に何を書いたか（住所・名前・電話番号）を黒板に書き、あとで IP／ポート／MAC と結びつける。</div>
+</section>
+
+<!-- 1 OSI -->
+<section>
+  <h2><span class="num">1</span>OSI参照モデル（7階層） <span class="en">OSI Reference Model</span><span class="time">10分</span></h2>
+  <p>
+    OSI参照モデルは、ISO（国際標準化機構）が決めた、<b>通信の機能を7つの層（レイヤー）に分けた設計図</b>です。
+    層に分けると、「ケーブルを変えても、アプリは変えなくてよい」のように、<b>ほかの層に影響せずに部品を交換できる</b>のがメリットです。
+  </p>
+
+  <h3>▶ 層をクリックしてみよう <span class="en">Click each layer</span></h3>
+  <div class="osi">
+    <div class="layers" id="layers"></div>
+    <div class="detail" id="detail"><p style="color:#888">← 左の層をクリックすると説明が出ます。</p></div>
+  </div>
+
+  <div class="point">
+    覚え方（上から）：<b>ア・プ・セ・ト・ネ・デ・ブ</b>（アプリ・プレゼン・セッション・トランスポート・ネットワーク・データリンク・物理）<br>
+    英語では下から：<b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way<br>
+    レイヤー7 を <b>L7</b>、レイヤー2 を <b>L2</b> のように呼びます。
+  </div>
+
+  <h3>▶ 3つのモデルを比べよう <span class="en">OSI vs TCP/IP</span></h3>
+  <p>実際のインターネットは <b>TCP/IPモデル（4階層）</b> で動いています。現場のエンジニアは、OSIとTCP/IPの「いいとこどり」をした <b>5階層モデル</b> で考えることが多いです。</p>
+  <div class="models" id="models"></div>
+  <p style="font-size:.88rem;color:#666;text-align:center">教科書 図1.2.9「本書で使用する階層構造モデル」をもとに作成</p>
+  <div class="tip">第5〜7層（セッション・プレゼンテーション・アプリケーション）は、実際にはアプリがまとめて担当するので、ひとまとめに「アプリケーション層（L7）」と考えます。</div>
+
+  <h3>▶ カプセル化：封筒に入れていく <span class="en">Encapsulation</span></h3>
+  <p>送るとき、データは <b>上の層から下の層へ</b> 進み、各層で <b>ヘッダー（宛名シール）</b> が付けられます。受け取る側では逆に、下の層から順にはがしていきます。</p>
+  <div class="noprint" style="text-align:center">
+    <button onclick="capStep()">次の層へ ▼</button>
+    <button class="ghost" onclick="capReset()">リセット</button>
+  </div>
+  <div class="capsule" id="capsule"></div>
+  <div class="capmsg" id="capmsg"></div>
+  <table>
+    <tr><th>層</th><th>付けるもの</th><th>データの呼び名</th></tr>
+    <tr><td>L7 アプリケーション層</td><td>（データそのもの：HTTPなど）</td><td>メッセージ</td></tr>
+    <tr><td>L4 トランスポート層</td><td>TCP / UDP ヘッダー（<b>ポート番号</b>）</td><td>セグメント</td></tr>
+    <tr><td>L3 ネットワーク層</td><td>IP ヘッダー（<b>IPアドレス</b>）</td><td>パケット</td></tr>
+    <tr><td>L2 データリンク層</td><td>イーサネットヘッダー（<b>MACアドレス</b>）＋FCS</td><td>フレーム</td></tr>
+    <tr><td>L1 物理層</td><td>電気・光・電波の信号に変える</td><td>ビット</td></tr>
+  </table>
+
+  <div class="hands">
+    <b>🙋 体を動かそう：人間OSIリレー（3分）</b>
+    5人1組になり、1人1層（L7・L4・L3・L2・L1）を担当します。
+    <ol style="margin:4px 0">
+      <li>L7の人：紙に短いメッセージを書く（例：「こんにちは」）</li>
+      <li>L4の人：付箋に「部屋番号 80」と書いて貼る</li>
+      <li>L3の人：付箋に「住所 192.168.1.20」と書いて貼る</li>
+      <li>L2の人：付箋に「次の配達先 MAC」を書いて貼る</li>
+      <li>L1の人：となりのグループに手渡しで運ぶ → 受け取った側は <b>下から順に付箋をはがす</b></li>
+    </ol>
+  </div>
+  <div class="teacher">付箋（3色あると分かりやすい）と紙を用意。言葉で説明するより、はがす順番が逆になることを体験させるのが目的。時間がない場合はカプセル化アニメだけでOK。</div>
+</section>
+
+<!-- 2 MAC -->
+<section>
+  <h2><span class="num">2</span>MACアドレス（L2） <span class="en">MAC Address</span><span class="time">8分</span></h2>
+  <div class="compare">
+    <div class="card mac">
+      <h4>MACアドレスとは</h4>
+      <p style="margin:0">NIC（ネットワークの部品）に、<b>工場で最初から付けられている番号</b>です。世界で1つだけ（原則）で、<b>基本的に変わりません</b>。</p>
+      <div class="addr"><span class="a">00-1A-2B</span>-<span class="b">3C-4D-5E</span></div>
+      <div style="font-size:.88rem;text-align:center">
+        <span style="border-bottom:3px solid var(--l2)">前半24ビット：メーカー番号（OUI）</span>
+        <span style="border-bottom:3px dashed #888">後半24ビット：メーカー内の通し番号</span>
+      </div>
+    </div>
+    <div class="card mac" style="background:#fff">
+      <h4>ポイント</h4>
+      <ul style="margin:0;padding-left:1.2em">
+        <li><b>48ビット</b>（16進数で12桁）</li>
+        <li>同じLANの中で、<b>となりの機器まで</b>届けるために使う</li>
+        <li>たとえ：<b>人の顔・指紋</b>（生まれつき・変わらない）</li>
+        <li>L2スイッチは MACアドレスを見て転送先を決める</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hands">
+    <b>💻 手を動かそう：自分のMACアドレスを見る</b>
+    Windowsで <code>Win</code> + <code>R</code> → <code>cmd</code> と入力して、コマンドプロンプトを開きます。
+<pre><span class="cmd">C:\&gt; ipconfig /all</span>
+
+Wireless LAN adapter Wi-Fi:
+   説明. . . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201
+   <span class="hl">物理アドレス. . . . . . . . . : 3C-A9-F4-12-AB-CD</span>   <span class="cm">← これがMACアドレス</span>
+   IPv4 アドレス . . . . . . . . : 192.168.1.20</pre>
+    <ul style="margin:4px 0">
+      <li>となりの人と見せ合おう。<b>同じ人はいますか？</b></li>
+      <li>前半6桁（例 <code>3C-A9-F4</code>）をWebで「OUI 検索」すると、<b>メーカー名</b>がわかります。</li>
+    </ul>
+  </div>
+  <div class="tip">最近のスマホは、プライバシーを守るために Wi-Fi ごとに <b>ランダムなMACアドレス</b> を使う機能があります。</div>
+  <div class="teacher">Macの学生は「システム設定 → ネットワーク → 詳細 → ハードウェア」、またはターミナルで <code>ifconfig</code>。</div>
+</section>
+
+<!-- 3 IP -->
+<section>
+  <h2><span class="num">3</span>IPアドレス（L3） <span class="en">IP Address</span><span class="time">9分</span></h2>
+  <div class="compare">
+    <div class="card ip">
+      <h4>IPアドレスとは</h4>
+      <p style="margin:0">ネットワーク上の<b>住所</b>です。<b>つなぐネットワークが変わると変わります</b>（家で使うときと学校で使うときで違う）。</p>
+      <div class="addr">192.168.1.20</div>
+      <p style="margin:0;font-size:.9rem;text-align:center">IPv4：<b>32ビット</b>を8ビットずつ4つに分け、10進数（0〜255）で書く</p>
+    </div>
+    <div class="card ip" style="background:#fff">
+      <h4>ネットワーク部とホスト部</h4>
+      <p style="margin:0">IPアドレスは <b>「町の名前」＋「家の番号」</b> の2つに分かれます。</p>
+      <div class="addr" style="font-size:1.1rem"><span style="background:#fbefcc">192.168.1</span>.<span style="border-bottom:3px dashed #888">20</span> /24</div>
+      <p style="margin:0;font-size:.9rem"><span style="background:#fbefcc">ネットワーク部</span>：どのネットワーク（町）か<br><span style="border-bottom:3px dashed #888">ホスト部</span>：その中のどの機器（家）か<br><code>/24</code> は「前から24ビットがネットワーク部」という意味（サブネットマスク 255.255.255.0）</p>
+    </div>
+  </div>
+
+  <h3>▶ 2進数にしてみよう <span class="en">Decimal → Binary</span></h3>
+  <div class="noprint" style="text-align:center">
+    IPアドレス：<input type="text" id="ipin" value="192.168.1.20" size="16">
+    ／ プレフィックス：<input type="number" id="prefix" value="24" min="0" max="32" style="width:4em">
+    <button onclick="toBin()">変換</button>
+  </div>
+  <div class="binbox" id="binbox"></div>
+  <div id="binmsg" style="text-align:center;font-size:.9rem"></div>
+
+  <h3>▶ グローバルIPとプライベートIP</h3>
+  <table>
+    <tr><th></th><th>グローバルIPアドレス</th><th>プライベートIPアドレス</th></tr>
+    <tr><td>使う場所</td><td>インターネット（世界で1つ）</td><td>家・学校・会社の中（LAN）</td></tr>
+    <tr><td>たとえ</td><td>マンションの住所</td><td>マンションの中の部屋番号</td></tr>
+    <tr><td>範囲</td><td>下記以外</td><td>10.0.0.0〜10.255.255.255<br>172.16.0.0〜172.31.255.255<br>192.168.0.0〜192.168.255.255</td></tr>
+  </table>
+  <p>LANの中のプライベートIPは、ルーターの <b>NAT</b> という機能で、グローバルIPに変換されてインターネットに出ていきます。</p>
+
+  <div class="point">
+    <b>MACアドレスとIPアドレスの関係</b>：IPアドレスで「最終的な宛先」を決め、MACアドレスで「となりの機器まで」運びます。
+    IPアドレスからMACアドレスを調べるしくみを <span class="key">ARP</span>（アープ）といいます。
+  </div>
+
+  <div class="hands">
+    <b>💻 手を動かそう</b>
+<pre><span class="cmd">C:\&gt; ipconfig</span>              <span class="cm">← 自分のIPアドレス・デフォルトゲートウェイを見る</span>
+<span class="cmd">C:\&gt; ping 192.168.1.1</span>      <span class="cm">← ゲートウェイ（ルーター）に届くか確認</span>
+<span class="cmd">C:\&gt; arp -a</span>                <span class="cm">← IPアドレスとMACアドレスの対応表を見る</span>
+
+インターフェイス: 192.168.1.20
+  インターネット アドレス   物理アドレス          種類
+  <span class="hl">192.168.1.1          a0-b1-c2-d3-e4-f5     動的</span></pre>
+    <ul style="margin:4px 0">
+      <li>自分のIPアドレスは <b>グローバル？プライベート？</b> 上の表で確認しよう。</li>
+      <li><code>ping</code> のあとに <code>arp -a</code> をすると、ルーターのMACアドレスが表に出ます。</li>
+      <li>「確認くん」などのサイトで見える IP（グローバルIP）と、<code>ipconfig</code> のIPを比べてみよう。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 TCP/IP port -->
+<section>
+  <h2><span class="num">4</span>TCP/IP とポート番号（L4） <span class="en">TCP / UDP &amp; Port</span><span class="time">8分</span></h2>
+  <p>
+    <b>TCP/IP</b> は、インターネットで使われるプロトコル（通信のルール）のグループの名前です。中心になるのが
+    <b>IP</b>（L3：住所で届ける）と <b>TCP / UDP</b>（L4：どのアプリに、どう届けるか）です。
+  </p>
+  <table>
+    <tr><th></th><th>TCP</th><th>UDP</th></tr>
+    <tr><td>特徴</td><td><b>確実に</b>届ける（届いたか確認・順番を直す・再送）</td><td><b>速く</b>届ける（確認しない）</td></tr>
+    <tr><td>たとえ</td><td>📞 電話（「もしもし」→ 話す）／書留郵便</td><td>📢 放送・はがき（送りっぱなし）</td></tr>
+    <tr><td>使う例</td><td>Web、メール、ファイル転送</td><td>動画配信、オンラインゲーム、通話、DNS</td></tr>
+  </table>
+
+  <h3>▶ TCPの3ウェイハンドシェイク <span class="en">3-way handshake</span></h3>
+  <figure class="fig">
+    <svg viewBox="0 0 620 210" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/></marker></defs>
+      <rect x="20" y="10" width="110" height="36" rx="6" fill="#1f4e79"/><text x="75" y="34" text-anchor="middle" fill="#fff" font-size="14">クライアント</text>
+      <rect x="490" y="10" width="110" height="36" rx="6" fill="#1f4e79"/><text x="545" y="34" text-anchor="middle" fill="#fff" font-size="14">サーバー</text>
+      <line x1="75" y1="46" x2="75" y2="205" stroke="#999" stroke-dasharray="4"/><line x1="545" y1="46" x2="545" y2="205" stroke="#999" stroke-dasharray="4"/>
+      <line x1="75" y1="70" x2="540" y2="100" stroke="#4338ca" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="300" y="75" text-anchor="middle" font-size="14">① SYN「つないでいいですか？」</text>
+      <line x1="545" y1="115" x2="80" y2="145" stroke="#4338ca" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="300" y="122" text-anchor="middle" font-size="14">② SYN+ACK「いいですよ。こちらもいい？」</text>
+      <line x1="75" y1="160" x2="540" y2="190" stroke="#4338ca" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="300" y="167" text-anchor="middle" font-size="14">③ ACK「OK！」→ データ送信スタート</text>
+    </svg>
+  </figure>
+  <div class="hands">
+    <b>🙋 体を動かそう：となりの人と握手（1分）</b>
+    Aさん「握手していい？（SYN）」→ Bさん「いいよ、握手していい？（SYN+ACK）」→ Aさん「OK！（ACK）」→ 握手。
+    これがTCPの <b>3回のあいさつ</b> です。UDPなら、あいさつなしでいきなり手を出します！
+  </div>
+
+  <h3>▶ ポート番号 = アプリの部屋番号</h3>
+  <p>
+    1台のパソコンでは、ブラウザ・メール・ゲームなど <b>たくさんのアプリ</b> が同時に通信しています。
+    届いたデータを <b>どのアプリに渡すか</b> を決める番号が <span class="key">ポート番号</span>（0〜65535）です。
+  </p>
+  <div class="analogy">
+    <div><span class="big">🏢</span>IPアドレス<br><b>マンションの住所</b></div>
+    <div><span class="big">🚪</span>ポート番号<br><b>部屋番号</b></div>
+    <div><span class="big">🧑</span>アプリ<br><b>部屋に住む人</b></div>
+  </div>
+  <p>よく使うポート番号は決まっています（<b>ウェルノウンポート</b>：0〜1023）。</p>
+
+  <h3>▶ ゲーム：ポート番号を当てよう <span class="en">Match the port</span></h3>
+  <div class="portgame" id="portgame"></div>
+  <div class="noprint" style="text-align:center;margin-top:8px"><button onclick="checkPorts()">答え合わせ</button> <span id="portscore"></span></div>
+
+  <div class="hands">
+    <b>💻 手を動かそう：いま使っているポートを見る</b>
+<pre><span class="cmd">C:\&gt; netstat -n</span>
+
+  プロトコル  ローカル アドレス        外部アドレス           状態
+  TCP         192.168.1.20:52341     <span class="hl">142.250.196.110:443</span>    ESTABLISHED
+              <span class="cm">↑自分のIP:自分のポート      ↑相手のIP:相手のポート（443=HTTPS）</span></pre>
+    ブラウザでWebページを開いてから実行すると、<code>:443</code> がたくさん見えます。<code>IPアドレス:ポート番号</code> のセットで通信相手が決まります。
+  </div>
+</section>
+
+<!-- 5 devices -->
+<section>
+  <h2><span class="num">5</span>LAN間接続装置と OSIの階層 <span class="en">Network Devices</span><span class="time">7分</span></h2>
+  <p>
+    ネットワーク機器は、<b>すべての層の情報を見られるわけではありません</b>。
+    ある層で動く機器は、<b>その層より下</b>の情報は処理できますが、<b>上の層の情報は見ません</b>。
+  </p>
+
+  <h3>▶ 表：ネットワーク機器の処理範囲（装置名をクリック）</h3>
+  <div class="devtable" id="devtable"></div>
+  <p style="font-size:.85rem;color:#666;text-align:center">教科書 表1.3.1「ネットワーク機器の処理範囲」をもとに作成。色がついている層まで処理できる。<br>※NICやアクセスポイントは MACアドレスも扱うので、L2の機器として説明する本もあります。</p>
+
+  <h3>▶ 試験によく出る4つの装置</h3>
+  <table>
+    <tr><th>装置</th><th>層</th><th>見る情報</th><th>はたらき</th><th>たとえ</th></tr>
+    <tr><td><b>リピーター</b><br>（リピーターハブ）</td><td style="color:var(--l1);font-weight:bold">L1</td><td>なし（電気信号だけ）</td><td>弱くなった信号を<b>増幅</b>して遠くへ。ハブは全部のポートに<b>コピー</b>して送る</td><td>📢 メガホン</td></tr>
+    <tr><td><b>ブリッジ</b><br>L2スイッチ（スイッチングハブ）</td><td style="color:var(--l2);font-weight:bold">L2</td><td><b>MACアドレス</b></td><td>宛先MACを見て、<b>必要なポートにだけ</b>送る</td><td>🏢 マンションの管理人</td></tr>
+    <tr><td><b>ルーター</b><br>L3スイッチ</td><td style="color:var(--l3);font-weight:bold">L3</td><td><b>IPアドレス</b></td><td><b>ちがうネットワーク同士</b>をつなぎ、最適な道（ルート）を選ぶ</td><td>🗺️ 郵便局の仕分け係</td></tr>
+    <tr><td><b>ゲートウェイ</b><br>（FW・負荷分散装置など）</td><td style="color:var(--l7);font-weight:bold">L4〜L7</td><td>ポート番号・データの中身</td><td>プロトコルの変換、通信の中身のチェック</td><td>🛂 空港の入国審査・通訳</td></tr>
+  </table>
+
+  <h3>▶ シミュレーター：装置はフレームのどこを見る？</h3>
+  <div class="sim">
+    <div class="btns" id="simbtns"></div>
+    <div class="frame" id="frame"></div>
+    <div class="simtxt" id="simtxt">↑ 装置を選んでください。</div>
+  </div>
+
+  <h3>▶ ネットワーク図で確認</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+      <!-- LAN A -->
+      <rect x="10" y="40" width="330" height="200" rx="14" fill="#fdf2f7" stroke="#be185d" stroke-dasharray="6"/>
+      <text x="20" y="60" font-size="13" fill="#be185d">LAN A（192.168.1.0/24）</text>
+      <rect x="140" y="110" width="80" height="40" rx="6" fill="#be185d"/><text x="180" y="135" text-anchor="middle" fill="#fff" font-size="13">L2スイッチ</text>
+      <rect x="30" y="190" width="70" height="34" rx="6" fill="#1f4e79"/><text x="65" y="212" text-anchor="middle" fill="#fff" font-size="12">PC1 .10</text>
+      <rect x="145" y="190" width="70" height="34" rx="6" fill="#1f4e79"/><text x="180" y="212" text-anchor="middle" fill="#fff" font-size="12">PC2 .20</text>
+      <rect x="260" y="190" width="70" height="34" rx="6" fill="#1f4e79"/><text x="295" y="212" text-anchor="middle" fill="#fff" font-size="12">PC3 .30</text>
+      <line x1="65" y1="190" x2="165" y2="150" stroke="#555" stroke-width="2"/><line x1="180" y1="190" x2="180" y2="150" stroke="#555" stroke-width="2"/><line x1="295" y1="190" x2="195" y2="150" stroke="#555" stroke-width="2"/>
+      <!-- router -->
+      <circle cx="430" cy="130" r="36" fill="#a16207"/><text x="430" y="135" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">ルーター</text>
+      <line x1="220" y1="130" x2="394" y2="130" stroke="#555" stroke-width="2"/>
+      <line x1="466" y1="130" x2="640" y2="130" stroke="#555" stroke-width="2"/>
+      <line x1="430" y1="94" x2="430" y2="30" stroke="#555" stroke-width="2"/>
+      <text x="440" y="24" font-size="13" fill="#555">☁ インターネットへ（NAT）</text>
+      <!-- LAN B -->
+      <rect x="520" y="40" width="330" height="200" rx="14" fill="#fdf2f7" stroke="#be185d" stroke-dasharray="6"/>
+      <text x="530" y="60" font-size="13" fill="#be185d">LAN B（192.168.2.0/24）</text>
+      <rect x="640" y="110" width="80" height="40" rx="6" fill="#be185d"/><text x="680" y="135" text-anchor="middle" fill="#fff" font-size="13">L2スイッチ</text>
+      <rect x="590" y="190" width="70" height="34" rx="6" fill="#1f4e79"/><text x="625" y="212" text-anchor="middle" fill="#fff" font-size="12">PC4 .10</text>
+      <rect x="720" y="190" width="70" height="34" rx="6" fill="#1f4e79"/><text x="755" y="212" text-anchor="middle" fill="#fff" font-size="12">Server .80</text>
+      <line x1="625" y1="190" x2="670" y2="150" stroke="#555" stroke-width="2"/><line x1="755" y1="190" x2="690" y2="150" stroke="#555" stroke-width="2"/>
+    </svg>
+    <figcaption>同じLANの中はL2スイッチ（MACアドレス）、ちがうLANへはルーター（IPアドレス）が届ける</figcaption>
+  </figure>
+  <div class="hands">
+    <b>🗣️ ペアで話そう（1分）</b>
+    PC1 から Server（192.168.2.80）の Webページ（ポート443）を見るとき、データは どの装置を通る？
+    それぞれの装置は <b>MAC・IP・ポートのどれを見て</b> 転送する？
+  </div>
+  <div class="teacher">答え：PC1 → L2スイッチ（MAC）→ ルーター（IP）→ L2スイッチ（MAC）→ Server（ポート443でWebサーバーアプリへ）。ルーターを通るたびに MACアドレスは付け替わるが、IPアドレスは変わらない点を強調。</div>
+
+  <details class="photo noprint">
+    <summary>📷 教科書の図（写真）を見る</summary>
+    <div class="imgs">
+      <figure><img src="img/20261205_140154.jpg" alt="教科書 図1.2.9 本書で使用する階層構造モデル" id="img2"><figcaption>図1.2.9 本書で使用する階層構造モデル <button class="ghost" onclick="rot('img2')">↻ 回転</button></figcaption></figure>
+      <figure><img src="img/20261205_140107.jpg" alt="教科書 表1.3.1 ネットワーク機器の処理範囲" id="img1"><figcaption>表1.3.1 ネットワーク機器の処理範囲 <button class="ghost" onclick="rot('img1')">↻ 回転</button></figcaption></figure>
+    </div>
+  </details>
+</section>
+
+<!-- 6 quiz -->
+<section class="quiz">
+  <h2><span class="num">6</span>まとめクイズ <span class="en">Final Quiz</span><span class="time">3分</span></h2>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+  <div class="noprint" style="text-align:center"><button class="ghost" onclick="buildQuiz()">もう一度</button></div>
+</section>
+
+<!-- まとめ -->
+<section>
+  <h2><span class="num">★</span>今日のまとめ <span class="en">Summary</span></h2>
+  <table>
+    <tr><th>層</th><th>アドレス・番号</th><th>単位</th><th>代表的な装置</th><th>たとえ</th></tr>
+    <tr><td style="background:var(--l7b)">L7 アプリケーション</td><td>（URL・メールアドレスなど）</td><td>メッセージ</td><td>ゲートウェイ、WAF、負荷分散装置</td><td>荷物の中身</td></tr>
+    <tr><td style="background:var(--l4b)">L4 トランスポート</td><td><b>ポート番号</b>（16ビット）</td><td>セグメント</td><td>ファイアウォール</td><td>部屋番号</td></tr>
+    <tr><td style="background:var(--l3b)">L3 ネットワーク</td><td><b>IPアドレス</b>（IPv4は32ビット）</td><td>パケット</td><td>ルーター、L3スイッチ</td><td>住所</td></tr>
+    <tr><td style="background:var(--l2b)">L2 データリンク</td><td><b>MACアドレス</b>（48ビット）</td><td>フレーム</td><td>ブリッジ、L2スイッチ</td><td>となりの配達先</td></tr>
+    <tr><td style="background:var(--l1b)">L1 物理</td><td>—</td><td>ビット</td><td>リピーター、ハブ、ケーブル</td><td>道路・トラック</td></tr>
+  </table>
+
+  <h3>用語集 <span class="en">Glossary</span></h3>
+  <div class="glossary">
+    <div><b>プロトコル</b> (protocol)：通信のルール・約束ごと</div>
+    <div><b>階層 / レイヤー</b> (layer)：機能ごとに分けた段</div>
+    <div><b>ヘッダー</b> (header)：データの前につける制御情報（宛名シール）</div>
+    <div><b>カプセル化</b> (encapsulation)：ヘッダーを付けて包むこと</div>
+    <div><b>NIC</b> (Network Interface Card)：ネットワークにつなぐ部品</div>
+    <div><b>MACアドレス</b> (MAC address)：NICの番号、48ビット</div>
+    <div><b>IPアドレス</b> (IP address)：ネットワーク上の住所</div>
+    <div><b>サブネットマスク</b> (subnet mask)：ネットワーク部の長さを表す</div>
+    <div><b>ARP</b>：IPアドレスからMACアドレスを調べるしくみ</div>
+    <div><b>NAT</b>：プライベートIPとグローバルIPを変換するしくみ</div>
+    <div><b>ポート番号</b> (port number)：アプリを区別する番号</div>
+    <div><b>転送 / 中継</b> (forwarding / relay)：データを次へ送ること</div>
+    <div><b>デフォルトゲートウェイ</b>：LANの外へ出るときの出口（ルーター）</div>
+    <div><b>増幅</b> (amplify)：信号を強くすること</div>
+  </div>
+
+  <div class="hands">
+    <b>📝 宿題・ふりかえり</b>
+    自分の国の言葉で「OSI参照モデル」を調べて、7つの層の名前を書いてみよう。日本語とくらべて、わかりやすい言い方はあった？
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ===== OSI 7層 ===== */
+const LAYERS = [
+  { no: 7, name: "アプリケーション層", en: "Application", color: "var(--l7)",
+    role: "アプリが使う通信のルールを決める（Web、メールなど）", proto: "HTTP / HTTPS, SMTP, POP3, DNS, FTP",
+    ex: "ブラウザでWebページを見る", unit: "メッセージ（データ）", dev: "ゲートウェイ、WAF、負荷分散装置（L7スイッチ）" },
+  { no: 6, name: "プレゼンテーション層", en: "Presentation", color: "var(--l6)",
+    role: "データの表現形式を決める（文字コード、圧縮、暗号化）", proto: "UTF-8, JPEG, MPEG, SSL/TLS（暗号化）",
+    ex: "文字化けしないように文字コードをそろえる", unit: "—", dev: "ゲートウェイ" },
+  { no: 5, name: "セッション層", en: "Session", color: "var(--l5)",
+    role: "通信の開始から終了まで（会話）を管理する", proto: "（TLSのセッション管理など）",
+    ex: "ログインしたままページを移動できる", unit: "—", dev: "ゲートウェイ" },
+  { no: 4, name: "トランスポート層", en: "Transport", color: "var(--l4)",
+    role: "どのアプリに届けるか（ポート番号）、確実に届けるかを決める", proto: "TCP, UDP",
+    ex: "ポート443番のWebサーバーにデータを渡す", unit: "セグメント", dev: "ファイアウォール（L4スイッチ）" },
+  { no: 3, name: "ネットワーク層", en: "Network", color: "var(--l3)",
+    role: "IPアドレスを使い、ちがうネットワークへ道を選んで届ける（ルーティング）", proto: "IP, ICMP（ping）, ARP※",
+    ex: "日本のPCからアメリカのサーバーへ届ける", unit: "パケット", dev: "ルーター、L3スイッチ" },
+  { no: 2, name: "データリンク層", en: "Data Link", color: "var(--l2)",
+    role: "MACアドレスを使い、同じネットワーク内のとなりの機器へ届ける", proto: "Ethernet, Wi-Fi(IEEE 802.11), PPP",
+    ex: "スイッチが同じ教室のPCへ届ける", unit: "フレーム", dev: "ブリッジ、L2スイッチ（スイッチングハブ）" },
+  { no: 1, name: "物理層", en: "Physical", color: "var(--l1)",
+    role: "0と1を電気・光・電波の信号に変えて送る。ケーブルやコネクタの形も決める", proto: "LANケーブル(UTP), 光ファイバー, 電波",
+    ex: "LANケーブルの中を電気信号が流れる", unit: "ビット", dev: "リピーター、リピーターハブ、メディアコンバーター" },
+];
+const layersEl = document.getElementById("layers");
+LAYERS.forEach((L, i) => {
+  const d = document.createElement("div");
+  d.className = "layer"; d.style.background = L.color;
+  d.innerHTML = `<span class="no">L${L.no}</span>${L.name}<small>${L.en}</small>`;
+  d.onclick = () => {
+    document.querySelectorAll(".layer").forEach(x => x.classList.remove("on"));
+    d.classList.add("on");
+    document.getElementById("detail").innerHTML =
+      `<h4 style="color:${L.color}">第${L.no}層 ${L.name} <span class="en">${L.en} Layer</span></h4>
+       <dl><dt>役割</dt><dd>${L.role}</dd><dt>プロトコル</dt><dd>${L.proto}</dd>
+       <dt>身近な例</dt><dd>${L.ex}</dd><dt>データ単位</dt><dd>${L.unit}</dd><dt>装置</dt><dd>${L.dev}</dd></dl>`;
+  };
+  layersEl.appendChild(d);
+});
+
+/* ===== 3つのモデル比較 ===== */
+function modelCol(title, cls, cells) {
+  // cells: [rowStart, rowSpan, label, name, color, bg]
+  let h = `<div class="model"><h4 class="${cls}">${title}</h4><div class="mcol">`;
+  cells.forEach(c => {
+    h += `<div class="mcell" style="grid-row:${c[0]} / span ${c[1]};background:${c[5]}"><span class="n" style="background:${c[4]}">${c[2]}</span><span class="t">${c[3]}</span></div>`;
+  });
+  return h + "</div></div>";
+}
+document.getElementById("models").innerHTML =
+  modelCol("OSI参照モデル", "", [
+    [1,1,"第7層","アプリケーション層","var(--l7)","var(--l7b)"],
+    [2,1,"第6層","プレゼンテーション層","var(--l6)","var(--l7b)"],
+    [3,1,"第5層","セッション層","var(--l5)","var(--l7b)"],
+    [4,1,"第4層","トランスポート層","var(--l4)","var(--l4b)"],
+    [5,1,"第3層","ネットワーク層","var(--l3)","var(--l3b)"],
+    [6,1,"第2層","データリンク層","var(--l2)","var(--l2b)"],
+    [7,1,"第1層","物理層","var(--l1)","var(--l1b)"]]) +
+  modelCol("TCP/IP参照モデル", "", [
+    [1,3,"第4層","アプリケーション層","var(--l7)","var(--l7b)"],
+    [4,1,"第3層","トランスポート層","var(--l4)","var(--l4b)"],
+    [5,1,"第2層","インターネット層","var(--l3)","var(--l3b)"],
+    [6,2,"第1層","リンク層","var(--l2)","var(--l2b)"]]) +
+  modelCol("現場で使う5階層モデル", "ours", [
+    [1,3,"第7層","アプリケーション層","var(--l7)","var(--l7b)"],
+    [4,1,"第4層","トランスポート層","var(--l4)","var(--l4b)"],
+    [5,1,"第3層","ネットワーク層","var(--l3)","var(--l3b)"],
+    [6,1,"第2層","データリンク層","var(--l2)","var(--l2b)"],
+    [7,1,"第1層","物理層","var(--l1)","var(--l1b)"]]);
+
+/* ===== カプセル化 ===== */
+const CAP = [
+  { add: ["データ「Hello」", "var(--l7)"], pos: "c", msg: "L7：アプリがデータを作ります（例：Webページのリクエスト）" },
+  { add: ["TCPヘッダー<br>ポート:443", "var(--l4)"], pos: "f", msg: "L4：ポート番号を付けます → <b>セグメント</b>" },
+  { add: ["IPヘッダー<br>IP:192.168.2.80", "var(--l3)"], pos: "f", msg: "L3：IPアドレスを付けます → <b>パケット</b>" },
+  { add: ["Ethernetヘッダー<br>MAC", "var(--l2)"], pos: "f", tail: ["FCS", "var(--l2)"], msg: "L2：MACアドレスと、こわれていないか確かめる FCS を付けます → <b>フレーム</b>" },
+  { bits: true, msg: "L1：全部を 0 と 1 の信号に変えて、ケーブルや電波で送ります → <b>ビット</b>" },
+];
+let capI = 0;
+function capStep() {
+  const box = document.getElementById("capsule");
+  if (capI >= CAP.length) { capReset(); return; }
+  const s = CAP[capI];
+  if (s.bits) {
+    let b = ""; for (let i = 0; i < 96; i++) b += Math.random() < .5 ? "0" : "1";
+    box.insertAdjacentHTML("afterend", `<div class="bits" id="bits">${b}</div>`);
+  } else {
+    const span = `<span style="background:${s.add[1]}">${s.add[0]}</span>`;
+    box.insertAdjacentHTML(s.pos === "f" ? "afterbegin" : "beforeend", span);
+    if (s.tail) box.insertAdjacentHTML("beforeend", `<span style="background:${s.tail[1]}">${s.tail[0]}</span>`);
+  }
+  document.getElementById("capmsg").innerHTML = s.msg;
+  capI++;
+}
+function capReset() {
+  capI = 0;
+  document.getElementById("capsule").innerHTML = "";
+  document.getElementById("capmsg").innerHTML = "";
+  const b = document.getElementById("bits"); if (b) b.remove();
+}
+
+/* ===== IP → 2進数 ===== */
+function toBin() {
+  const v = document.getElementById("ipin").value.trim().split(".");
+  const p = parseInt(document.getElementById("prefix").value, 10);
+  const box = document.getElementById("binbox"), msg = document.getElementById("binmsg");
+  if (v.length !== 4 || v.some(x => !/^\d+$/.test(x) || +x > 255) || isNaN(p) || p < 0 || p > 32) {
+    box.innerHTML = ""; msg.textContent = "0〜255 の数を4つ、ドットで区切って入力してください（例 192.168.1.20）。プレフィックスは0〜32。"; return;
+  }
+  let bitIndex = 0, html = "";
+  v.forEach(x => {
+    const b = (+x).toString(2).padStart(8, "0");
+    let colored = "";
+    for (const c of b) { colored += bitIndex < p ? `<span style="background:#f6d98a">${c}</span>` : `<span>${c}</span>`; bitIndex++; }
+    html += `<div class="oct"><small>${x}</small>${colored}</div>`;
+  });
+  box.innerHTML = html;
+  const n = v.map(Number);
+  let kind = "グローバルIPアドレス";
+  if (n[0] === 10 || (n[0] === 172 && n[1] >= 16 && n[1] <= 31) || (n[0] === 192 && n[1] === 168)) kind = "プライベートIPアドレス";
+  if (n[0] === 127) kind = "ループバックアドレス（自分自身）";
+  const hosts = p >= 31 ? "—" : (2 ** (32 - p) - 2).toLocaleString();
+  msg.innerHTML = `黄色＝ネットワーク部（${p}ビット）／白＝ホスト部（${32 - p}ビット）。つなげる機器の数：<b>${hosts}台</b>　｜　種類：<b>${kind}</b>`;
+}
+toBin();
+
+/* ===== ポートゲーム ===== */
+const PORTS = [
+  ["HTTP（Web）", 80], ["HTTPS（暗号化Web）", 443], ["SSH（リモート操作）", 22], ["DNS（名前解決）", 53],
+  ["SMTP（メール送信）", 25], ["POP3（メール受信）", 110], ["FTP（ファイル転送）", 21], ["IMAP（メール受信）", 143],
+];
+const portChoices = PORTS.map(p => p[1]).sort((a, b) => a - b);
+document.getElementById("portgame").innerHTML = PORTS.map((p, i) =>
+  `<div class="pc" id="pc${i}"><b>${p[0]}</b><select id="ps${i}"><option value="">選ぶ</option>${portChoices.map(c => `<option>${c}</option>`).join("")}</select></div>`).join("");
+function checkPorts() {
+  let ok = 0;
+  PORTS.forEach((p, i) => {
+    const sel = document.getElementById("ps" + i), c = document.getElementById("pc" + i);
+    const right = +sel.value === p[1];
+    c.className = "pc " + (right ? "ok" : "ng");
+    if (!right) c.title = "正解：" + p[1];
+    if (right) ok++;
+  });
+  document.getElementById("portscore").textContent = `${ok} / ${PORTS.length} 正解！` + (ok < PORTS.length ? "（赤いカードにマウスを乗せると正解が出ます）" : " 🎉");
+}
+
+/* ===== 装置表（表1.3.1） ===== */
+const DEVS = [
+  ["NIC", 1], ["リピーター", 1], ["リピーターハブ", 1], ["メディアコンバーター", 1], ["アクセスポイント", 1],
+  ["ブリッジ", 2], ["L2スイッチ", 2], ["ルーター", 3], ["L3スイッチ", 3], ["ファイアウォール", 4],
+  ["次世代ファイアウォール", 7], ["WAF", 7], ["負荷分散装置", 7],
+];
+const TL = [[7, "アプリケーション層", "var(--l7)"], [4, "トランスポート層", "var(--l4)"], [3, "ネットワーク層", "var(--l3)"], [2, "データリンク層", "var(--l2)"], [1, "物理層", "var(--l1)"]];
+(function buildDevTable() {
+  let h = `<table><tr><th class="lname">階層</th>`;
+  DEVS.forEach((d, i) => h += `<th class="dev" data-i="${i}">${d[0]}</th>`);
+  h += "</tr>";
+  TL.forEach(L => {
+    h += `<tr><td class="lay" style="background:${L[2]}">第${L[0]}層 ${L[1]}</td>`;
+    DEVS.forEach((d, i) => {
+      const hit = L[0] <= d[1];
+      h += `<td class="${hit ? "hit c" + d[1] : ""}" data-i="${i}"></td>`;
+    });
+    h += "</tr>";
+  });
+  document.getElementById("devtable").innerHTML = h + "</table>";
+  document.querySelectorAll("#devtable th.dev").forEach(th => th.onclick = () => {
+    const i = th.dataset.i, on = th.classList.contains("on");
+    document.querySelectorAll("#devtable .on, #devtable .hl").forEach(x => x.classList.remove("on", "hl"));
+    if (!on) { th.classList.add("on"); document.querySelectorAll(`#devtable td[data-i="${i}"].hit`).forEach(td => td.classList.add("hl")); }
+  });
+})();
+
+/* ===== シミュレーター ===== */
+const FRAME = [["信号<br>0101…", "var(--l1)", 1], ["宛先MAC<br>送信元MAC", "var(--l2)", 2], ["宛先IP<br>送信元IP", "var(--l3)", 3], ["ポート番号<br>TCP/UDP", "var(--l4)", 4], ["データ<br>（HTTPなど）", "var(--l7)", 7]];
+const SIM = [
+  ["リピーター／ハブ", 1, "信号を<b>増幅</b>するだけ。中身は読まないので、<b>全部のポートにコピー</b>して送ります（宛先がわからないから）。"],
+  ["L2スイッチ", 2, "<b>宛先MACアドレス</b>を読み、MACアドレステーブル（どのポートに誰がいるかの表）を見て、<b>必要なポートにだけ</b>送ります。"],
+  ["ルーター", 3, "<b>宛先IPアドレス</b>を読み、ルーティングテーブル（道案内の表）で<b>次のルーター</b>を決めます。ちがうネットワークをつなぎます。"],
+  ["ファイアウォール", 4, "<b>IPアドレスとポート番号</b>を読み、「443番はOK、それ以外は禁止」のように<b>通信を許可・拒否</b>します。"],
+  ["WAF／負荷分散装置", 7, "<b>データの中身</b>まで読みます。WAFは攻撃（SQLインジェクションなど）を見つけ、負荷分散装置はURLを見てサーバーを振り分けます。"],
+];
+document.getElementById("frame").innerHTML = FRAME.map(f => `<span style="background:${f[1]}">${f[0]}</span>`).join("");
+document.getElementById("simbtns").innerHTML = SIM.map((s, i) => `<button data-i="${i}">${s[0]}（L${s[1]}）</button>`).join("");
+document.querySelectorAll("#simbtns button").forEach(b => b.onclick = () => {
+  const s = SIM[b.dataset.i];
+  document.querySelectorAll("#simbtns button").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  document.querySelectorAll("#frame span").forEach((sp, k) => sp.classList.toggle("read", FRAME[k][2] <= s[1]));
+  document.getElementById("simtxt").innerHTML = `<b>${s[0]}</b>：${s[2]}`;
+});
+
+/* ===== クイズ ===== */
+const QUIZ = [
+  ["OSI参照モデルで、IPアドレスを使うのは第何層？", ["第2層", "第3層", "第4層", "第7層"], 1, "IPアドレスは第3層（ネットワーク層）。"],
+  ["MACアドレスは何ビット？", ["16ビット", "32ビット", "48ビット", "128ビット"], 2, "MACアドレスは48ビット。IPv4は32ビット、IPv6は128ビット。"],
+  ["宛先MACアドレスを見て、必要なポートにだけ転送する装置は？", ["リピーター", "L2スイッチ", "ルーター", "ゲートウェイ"], 1, "L2スイッチ（ブリッジ）は第2層で、MACアドレスを見る。"],
+  ["ちがうネットワーク同士をつなぎ、IPアドレスで経路を選ぶ装置は？", ["ハブ", "ブリッジ", "ルーター", "リピーター"], 2, "ルーターは第3層の装置。"],
+  ["HTTPSのポート番号は？", ["21", "25", "80", "443"], 3, "HTTPは80、HTTPSは443。"],
+  ["「確認しないで速く送る」プロトコルは？", ["TCP", "UDP", "IP", "ARP"], 1, "UDPは確認なしで速い。動画や通話で使う。"],
+  ["次のうち、プライベートIPアドレスは？", ["8.8.8.8", "192.168.10.5", "133.1.1.1", "203.0.113.1"], 1, "192.168.x.x はプライベートIPアドレス。"],
+  ["信号を増幅するだけで、アドレスを見ない装置は第何層？", ["第1層", "第2層", "第3層", "第4層"], 0, "リピーター（ハブ）は第1層（物理層）。"],
+];
+let answered = 0, correct = 0;
+function buildQuiz() {
+  answered = 0; correct = 0;
+  document.getElementById("score").textContent = "";
+  document.getElementById("quiz").innerHTML = QUIZ.map((q, i) =>
+    `<div class="q"><p>Q${i + 1}. ${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button data-q="${i}" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" id="fb${i}"></div></div>`).join("");
+  document.querySelectorAll("#quiz .opts button").forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.j, q = QUIZ[i];
+    const btns = b.parentElement.querySelectorAll("button");
+    if (b.parentElement.dataset.done) return;
+    b.parentElement.dataset.done = 1;
+    btns[q[2]].classList.add("ok");
+    if (j !== q[2]) b.classList.add("ng"); else correct++;
+    document.getElementById("fb" + i).innerHTML = (j === q[2] ? "⭕ 正解！ " : "❌ ざんねん。 ") + q[3];
+    answered++;
+    if (answered === QUIZ.length) {
+      document.getElementById("score").textContent = `${correct} / ${QUIZ.length} 問 正解！` + (correct === QUIZ.length ? " 🎉 パーフェクト！" : "");
+    }
+  });
+}
+buildQuiz();
+
+/* ===== 写真の回転 ===== */
+function rot(id) {
+  const img = document.getElementById(id);
+  const r = ((+img.dataset.r || 0) + 90) % 360;
+  img.dataset.r = r; img.style.transform = `rotate(${r}deg)`;
+}
+</script>
+</body>
+</html>
