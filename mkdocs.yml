@@ -1,0 +1,122 @@
+site_name: システム開発・データベース・ネットワーク
+site_url: https://masakos.github.io/system-development-information/
+repo_url: https://github.com/masakos/system-development-information
+repo_name: system-development-information
+edit_uri: ""
+
+# tools/build_site.py が組み立てたフォルダを元にサイトを作る
+docs_dir: build/docs
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: ja
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: orange
+      toggle:
+        icon: material/weather-night
+        name: ダークモードにする
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: orange
+      toggle:
+        icon: material/weather-sunny
+        name: ライトモードにする
+  font:
+    text: Noto Sans JP
+    code: Roboto Mono
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search:
+      lang: ja
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  nav:
+    omitted_files: ignore
+  links:
+    unrecognized_links: ignore
+
+nav:
+  - ホーム: README.md
+  - システム開発:
+      - 資料:
+          - システム開発の工程: system-development/docs/01_system-dev.md
+          - コード設計: system-development/docs/02_code_design.md
+          - モジュールとは: system-development/docs/03_module.md
+          - テスト: system-development/docs/04_test.html
+      - Java サンプル:
+          - モジュール設計: system-development/java/module/index.md
+          - テスト: system-development/java/test/index.md
+      - 確認問題:
+          - モジュール設計・コード設計: system-development/work/001.md
+          - ホワイトボックステスト: system-development/work/002.html
+  - データベース:
+      - 資料:
+          - SQLite: dbms/docs/00_sqlite.md
+          - データベースとは: dbms/docs/01_about_dbms.md
+          - Excelとデータベースの違い: dbms/docs/02_excel_vs_database.md
+          - データベース設計（ER図）: dbms/docs/03_er_diagram.md
+          - ER図のリレーション: dbms/docs/04_relation.md
+          - ER図ワークシート: dbms/docs/04_worksheet_er.html
+          - 正規化: dbms/docs/05_normalization.md
+          - 成績通知書: dbms/docs/05_report_cards.html
+          - 非正規形のCSV: dbms/docs/05_unnormalized_repeating_columns.csv.md
+          - トランザクションと排他制御: dbms/docs/06_transaction.md
+          - データ構造（CSV・JSON・XML）: dbms/docs/07_data_struct.md
+          - データ構造のサンプル: dbms/java/data_struct/index.md
+      - SQL演習:
+          - 準備：テーブル作成とデータ投入: dbms/sql/00_create_and_seed.sql.md
+          - 第1回 SELECT文の基本: dbms/lesson/lesson1_select.md
+          - 第2回 集計関数とGROUP BY: dbms/lesson/lesson2_aggregate.sql.md
+          - 第3回 JOIN: dbms/lesson/lesson3_join.sql.md
+          - 補講 INSERT・UPDATE: dbms/lesson/lesson4_insert_update.md
+      - TODOアプリ:
+          - データベース設計: dbms/todoApp/README.md
+          - なぜ図を描くのか: dbms/todoApp/why_diagrams.md
+          - DFD: dbms/todoApp/dfd.md
+          - クラス図: dbms/todoApp/class_diagram.md
+          - シーケンス図: dbms/todoApp/sequence_diagram.md
+          - アクティビティ図: dbms/todoApp/activity_diagram.md
+          - Java プログラム: dbms/todoApp/java/index.md
+          - 自動販売機でUMLを描こう: dbms/todoApp/vending_machine_worksheet.html
+      - 確認問題:
+          - 確認問題（問題文）: dbms/work/001.md.md
+          - 確認問題: dbms/work/001.html
+  - ネットワーク:
+      - はじめに: network/README.md
+      - 第1回 ネットワークのしくみ: network/lesson01.html
+      - 第2回 OSI参照モデルとLAN間接続装置: network/lesson02.html
+      - 第3回 IPアドレスをくわしく: network/lesson03.html
+      - ワークシート 通信にかかる時間: network/worksheet.html
