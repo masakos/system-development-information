@@ -2,7 +2,7 @@
 
 **モジュール**とは、プログラムを**機能ごとに分けた部品**のことです。
 
-![モジュール](../../images/module.png)
+![モジュール](images/module.png)
 
 （例）モジュールの大きさは設計によって変わります。
 
@@ -50,7 +50,7 @@
 
 **データ結合**とは、モジュール間で**必要なデータだけを、引数と戻り値でやりとりする**結合です。
 
-サンプル：[DataCoupling.java](../java/module/DataCoupling.java)
+サンプル：[DataCoupling.java](samples/module/DataCoupling.java)
 
 **なぜ良いのか**
 
@@ -65,7 +65,7 @@
 **データ構造（オブジェクト）をまるごと渡す**結合です。
 使わないデータまで渡すので、データ構造が変わると影響を受けます。
 
-サンプル：[StampCoupling.java](../java/module/StampCoupling.java)
+サンプル：[StampCoupling.java](samples/module/StampCoupling.java)
 
 
 ### 制御結合
@@ -73,7 +73,7 @@
 **処理を切り替えるフラグを渡す**結合です。
 呼び出し側が、呼び出し先の中身（`1` なら何をするか）を知っている必要があります。
 
-サンプル：[ControlCoupling.java](../java/module/ControlCoupling.java)
+サンプル：[ControlCoupling.java](samples/module/ControlCoupling.java)
 
 
 ### 外部結合・共通結合
@@ -84,7 +84,7 @@
 - **外部結合**：1つ1つのグローバル変数（単純なデータ）を共有する
 - **共通結合**：グローバルなデータ構造（配列や構造体など）を共有する
 
-サンプル：[CommonCoupling.java](../java/module/CommonCoupling.java)
+サンプル：[CommonCoupling.java](samples/module/CommonCoupling.java)
 
 
 ### 内容結合（最も悪い）
@@ -108,7 +108,7 @@
 | ↓ | **論理的強度** | 似た処理をまとめ、**引数で切り替える** | × |
 | 弱い | **暗合的強度** | **関係のない処理**がたまたままとまっている | ×× 最も悪い |
 
-サンプル：[Cohesion.java](../java/module/Cohesion.java)
+サンプル：[Cohesion.java](samples/module/Cohesion.java)
 
 ```java
 // ○ 機能的強度：1つの機能だけを行う

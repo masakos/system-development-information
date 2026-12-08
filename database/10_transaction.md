@@ -170,7 +170,7 @@ SELECT id, title, completed FROM tasks WHERE id = 1;
 
 ロックとは、データに鍵をかけて、ほかの処理によるアクセスや更新を制限する仕組みです。
 
-![排他制御](../../images/exclusive_control_flow.png)
+![排他制御](images/exclusive_control_flow.png)
 
 **ロックがない場合**
 
@@ -209,7 +209,7 @@ SELECT id, title, completed FROM tasks WHERE id = 1;
 データベースには「予約情報」と「ポイント情報」があるとします。
 
 
-![deadLock](../../images/deadlock.png)
+![deadLock](images/deadlock.png)
 
 
 ---

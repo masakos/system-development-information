@@ -69,54 +69,54 @@ validation:
     unrecognized_links: ignore
 
 nav:
-  - ホーム: README.md
+  - ホーム: index.md
   - システム開発:
       - 資料:
-          - システム開発の工程: system-development/docs/01_system-dev.md
-          - コード設計: system-development/docs/02_code_design.md
-          - モジュールとは: system-development/docs/03_module.md
-          - テスト: system-development/docs/04_test.html
+          - システム開発の工程: system-development/01_system_development.md
+          - コード設計: system-development/02_code_design.md
+          - モジュールとは: system-development/03_module.md
+          - テスト: system-development/04_test.html
       - Java サンプル:
-          - モジュール設計: system-development/java/module/index.md
-          - テスト: system-development/java/test/index.md
+          - モジュール設計: system-development/samples/module/index.md
+          - テスト: system-development/samples/test/index.md
       - 確認問題:
-          - モジュール設計・コード設計: system-development/work/001.md
-          - ホワイトボックステスト: system-development/work/002.html
+          - モジュール設計・コード設計: system-development/exercises/01_module_code_design.md
+          - ホワイトボックステスト: system-development/exercises/02_whitebox_test.html
   - データベース:
       - 資料:
-          - SQLite: dbms/docs/00_sqlite.md
-          - データベースとは: dbms/docs/01_about_dbms.md
-          - Excelとデータベースの違い: dbms/docs/02_excel_vs_database.md
-          - データベース設計（ER図）: dbms/docs/03_er_diagram.md
-          - ER図のリレーション: dbms/docs/04_relation.md
-          - ER図ワークシート: dbms/docs/04_worksheet_er.html
-          - 正規化: dbms/docs/05_normalization.md
-          - 成績通知書: dbms/docs/05_report_cards.html
-          - 非正規形のCSV: dbms/docs/05_unnormalized_repeating_columns.csv.md
-          - トランザクションと排他制御: dbms/docs/06_transaction.md
-          - データ構造（CSV・JSON・XML）: dbms/docs/07_data_struct.md
-          - データ構造のサンプル: dbms/java/data_struct/index.md
+          - SQLite: database/01_sqlite.md
+          - データベースとは: database/02_about_database.md
+          - Excelとデータベースの違い: database/03_excel_vs_database.md
+          - データベース設計（ER図）: database/04_er_diagram.md
+          - ER図のリレーション: database/05_relation.md
+          - ER図ワークシート: database/06_er_worksheet.html
+          - 正規化: database/07_normalization.md
+          - 成績通知書: database/08_report_cards.html
+          - 非正規形のCSV: database/09_unnormalized_data.csv.md
+          - トランザクションと排他制御: database/10_transaction.md
+          - データ構造（CSV・JSON・XML）: database/11_data_structure.md
+          - データ構造のサンプル: database/samples/data_structure/index.md
       - SQL演習:
-          - 準備：テーブル作成とデータ投入: dbms/sql/00_create_and_seed.sql.md
-          - 第1回 SELECT文の基本: dbms/lesson/lesson1_select.md
-          - 第2回 集計関数とGROUP BY: dbms/lesson/lesson2_aggregate.sql.md
-          - 第3回 JOIN: dbms/lesson/lesson3_join.sql.md
-          - 補講 INSERT・UPDATE: dbms/lesson/lesson4_insert_update.md
+          - 準備：テーブル作成とデータ投入: database/sql/00_create_and_seed.sql.md
+          - 第1回 SELECT文の基本: database/sql/01_select.md
+          - 第2回 集計関数とGROUP BY: database/sql/02_aggregate.sql.md
+          - 第3回 JOIN: database/sql/03_join.sql.md
+          - 補講 INSERT・UPDATE: database/sql/04_insert_update.md
       - TODOアプリ:
-          - データベース設計: dbms/todoApp/README.md
-          - なぜ図を描くのか: dbms/todoApp/why_diagrams.md
-          - DFD: dbms/todoApp/dfd.md
-          - クラス図: dbms/todoApp/class_diagram.md
-          - シーケンス図: dbms/todoApp/sequence_diagram.md
-          - アクティビティ図: dbms/todoApp/activity_diagram.md
-          - Java プログラム: dbms/todoApp/java/index.md
-          - 自動販売機でUMLを描こう: dbms/todoApp/vending_machine_worksheet.html
+          - データベース設計: database/todo-app/README.md
+          - なぜ図を描くのか: database/todo-app/why_diagrams.md
+          - DFD: database/todo-app/dfd.md
+          - クラス図: database/todo-app/class_diagram.md
+          - シーケンス図: database/todo-app/sequence_diagram.md
+          - アクティビティ図: database/todo-app/activity_diagram.md
+          - Java プログラム: database/todo-app/java/index.md
+          - 自動販売機でUMLを描こう: database/todo-app/vending_machine_worksheet.html
       - 確認問題:
-          - 確認問題（問題文）: dbms/work/001.md.md
-          - 確認問題: dbms/work/001.html
+          - 確認問題（問題文）: database/exercises/01_questions.md
+          - 確認問題（ワークシート）: database/exercises/01_worksheet.html
   - ネットワーク:
       - はじめに: network/README.md
-      - 第1回 ネットワークのしくみ: network/lesson01.html
-      - 第2回 OSI参照モデルとLAN間接続装置: network/lesson02.html
-      - 第3回 IPアドレスをくわしく: network/lesson03.html
-      - ワークシート 通信にかかる時間: network/worksheet.html
+      - 第1回 ネットワークのしくみ: network/01_network_basics.html
+      - 第2回 OSI参照モデルとLAN間接続装置: network/02_osi_and_lan.html
+      - 第3回 IPアドレスをくわしく: network/03_ip_address.html
+      - ワークシート 通信にかかる時間: network/worksheet_transfer_time.html

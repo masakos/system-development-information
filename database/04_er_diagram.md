@@ -76,7 +76,7 @@ ER図で、テーブル同士の関係（1対1、1対多、多対多など）を
 
 参考：https://qiita.com/ramuneru/items/32fbf3032b625f71b69d
 
-![ER図](../../images/er_school.png)
+![ER図](images/er_school.png)
 
 
 

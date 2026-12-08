@@ -24,7 +24,7 @@ stop
 @enduml
 ```
 
-![アクティビティ図](../../images/todo_activity_uml.png)
+![アクティビティ図](../images/todo_activity_uml.png)
 
 ---
 

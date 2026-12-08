@@ -4,7 +4,7 @@
 ### 1. Excelで成績表を作るなら？
 
 Excelで学生の成績を管理しようとすると、「1人の学生＝1行」にして、科目ごとに列を横に足していく形にしてしまいがちです。
-- [05_unnormalized_repeating_columns.csv](05_unnormalized_repeating_columns.csv) 
+- [09_unnormalized_data.csv](09_unnormalized_data.csv) 
 
 
 「科目ID・科目名・単位数・担当教員ID・担当教員名・点数・試験日」の7列が、**1〜5の番号を付けて5回繰り返されています**。

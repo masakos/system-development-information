@@ -23,6 +23,7 @@ OUT = ROOT / "build" / "docs"
 # サイトに含めないもの
 SKIP_DIRS = {".git", ".github", "build", "site", "tools", ".venv", "venv", "__pycache__", ".claude"}
 SKIP_FILES = {"mkdocs.yml", "requirements.txt", ".gitignore"}
+ROOT_SKIP_FILES = {"README.md"}  # 直下の README.md は先生向け。サイトのトップページは index.md
 SKIP_PATTERNS = [re.compile(r".*answer\.(html|pdf)$")]  # 解答は公開しない (.gitignore と同じ)
 
 CODE_LANG = {".java": "java", ".sql": "sql", ".csv": "csv", ".json": "json", ".xml": "xml"}
@@ -31,7 +32,7 @@ FOLDER_TITLE = {
     "java": "Java プログラム",
     "module": "モジュール設計のサンプル",
     "test": "テストのサンプル",
-    "data_struct": "データ構造のサンプル",
+    "data_structure": "データ構造のサンプル",
     "sql": "SQL",
 }
 
@@ -40,6 +41,8 @@ def is_skipped(rel: Path) -> bool:
     if any(part in SKIP_DIRS for part in rel.parts[:-1]):
         return True
     if rel.name in SKIP_FILES:
+        return True
+    if len(rel.parts) == 1 and rel.name in ROOT_SKIP_FILES:
         return True
     return any(p.match(rel.name) for p in SKIP_PATTERNS)
 

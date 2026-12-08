@@ -4,7 +4,7 @@
 ## 例
 TODOを登録して、登録したTODOを含めた一覧をユーザーに表示するシステムのDFD
 
-![DFD](../../images/dfd.png)
+![DFD](../images/dfd.png)
 
 
 ## 1. DFDの記号
