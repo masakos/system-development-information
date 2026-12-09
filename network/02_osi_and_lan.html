@@ -493,12 +493,6 @@ Wireless LAN adapter Wi-Fi:
     </svg>
     <figcaption>同じLANの中はL2スイッチ（MACアドレス）、ちがうLANへはルーター（IPアドレス）が届ける</figcaption>
   </figure>
-  <div class="hands">
-    <b>🗣️ ペアで話そう（1分）</b>
-    PC1 から Server（192.168.2.80）の Webページ（ポート443）を見るとき、データは どの装置を通る？
-    それぞれの装置は <b>MAC・IP・ポートのどれを見て</b> 転送する？
-  </div>
-  <div class="teacher">答え：PC1 → L2スイッチ（MAC）→ ルーター（IP）→ L2スイッチ（MAC）→ Server（ポート443でWebサーバーアプリへ）。ルーターを通るたびに MACアドレスは付け替わるが、IPアドレスは変わらない点を強調。</div>
 </section>
 
 <!-- 6 quiz -->
@@ -507,38 +501,6 @@ Wireless LAN adapter Wi-Fi:
   <div id="quiz"></div>
   <div class="score" id="score"></div>
   <div class="noprint" style="text-align:center"><button class="ghost" onclick="buildQuiz()">もう一度</button></div>
-</section>
-
-<!-- まとめ -->
-<section>
-  <h2><span class="num">★</span>まとめ <span class="en">Summary</span></h2>
-  <table>
-    <tr><th>層</th><th>アドレス・番号</th><th>単位</th><th>代表的な装置</th><th>たとえ</th></tr>
-    <tr><td style="background:var(--l7b)">L7 アプリケーション</td><td>（URL・メールアドレスなど）</td><td>メッセージ</td><td>ゲートウェイ、WAF、負荷分散装置</td><td>荷物の中身</td></tr>
-    <tr><td style="background:var(--l4b)">L4 トランスポート</td><td><b>ポート番号</b>（16ビット）</td><td>セグメント</td><td>ファイアウォール</td><td>部屋番号</td></tr>
-    <tr><td style="background:var(--l3b)">L3 ネットワーク</td><td><b>IPアドレス</b>（IPv4は32ビット）</td><td>パケット</td><td>ルーター、L3スイッチ</td><td>住所</td></tr>
-    <tr><td style="background:var(--l2b)">L2 データリンク</td><td><b>MACアドレス</b>（48ビット）</td><td>フレーム</td><td>ブリッジ、L2スイッチ</td><td>個人の名前</td></tr>
-    <tr><td style="background:var(--l1b)">L1 物理</td><td>—</td><td>ビット</td><td>リピーター、ハブ、ケーブル</td><td>道路・トラック</td></tr>
-  </table>
-
-  <h3>用語集 <span class="en">Glossary</span></h3>
-  <div class="glossary">
-    <div><b>プロトコル</b> (protocol)：通信のルール・約束ごと</div>
-    <div><b>階層 / レイヤー</b> (layer)：機能ごとに分けた段</div>
-    <div><b>ヘッダー</b> (header)：データの前につける制御情報（宛名シール）</div>
-    <div><b>カプセル化</b> (encapsulation)：ヘッダーを付けて包むこと</div>
-    <div><b>NIC</b> (Network Interface Card)：ネットワークにつなぐ部品</div>
-    <div><b>MACアドレス</b> (MAC address)：NICの番号、48ビット</div>
-    <div><b>IPアドレス</b> (IP address)：ネットワーク上の住所</div>
-    <div><b>サブネットマスク</b> (subnet mask)：ネットワーク部の長さを表す</div>
-    <div><b>ARP</b>：IPアドレスからMACアドレスを調べるしくみ</div>
-    <div><b>NAT</b>：プライベートIPとグローバルIPを変換するしくみ</div>
-    <div><b>ポート番号</b> (port number)：アプリを区別する番号</div>
-    <div><b>転送 / 中継</b> (forwarding / relay)：データを次へ送ること</div>
-    <div><b>デフォルトゲートウェイ</b>：LANの外へ出るときの出口（ルーター）</div>
-    <div><b>増幅</b> (amplify)：信号を強くすること</div>
-  </div>
-
 </section>
 
 </div>
