@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webページが届くまでとトラブルの切り分け</title>
+<style>
+  :root {
+    --main: #1f4e79; --accent: #e67e22; --sub: #2e8b57;
+    --bg: #f5f7fa; --line: #d0d7e2; --text: #222;
+    --l7: #0f766e; --l4: #4338ca; --l3: #a16207; --l2: #be185d; --l1: #475569;
+    --l7b: #d5f0ec; --l4b: #e3e2fb; --l3b: #fbefcc; --l2b: #fbe1ec; --l1b: #e5e9ef;
+    --ng: #c0392b; --ok: #2e8b57;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.8;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+  header.top { background: var(--main); color: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; }
+  header.top h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  header.top p { margin: 0; opacity: .9; }
+  header.top a { color: #ffe08a; }
+  .en { font-size: .8em; color: #777; font-weight: normal; }
+  header.top .en { color: #cfe0f0; }
+  .goal { background: #fff; border-left: 6px solid var(--accent); border-radius: 8px; padding: 12px 18px; margin-bottom: 24px; }
+  .goal h3 { margin: 0 0 4px; color: var(--accent); }
+  .goal ul { margin: 0; padding-left: 1.3em; }
+  section { background: #fff; border-radius: 14px; padding: 20px 26px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  section h2 { margin: 0 0 12px; font-size: 1.35rem; color: var(--main); border-bottom: 3px solid var(--main); padding-bottom: 4px; }
+  section h2 .num {
+    display: inline-block; background: var(--main); color: #fff; border-radius: 50%;
+    width: 1.6em; height: 1.6em; line-height: 1.6em; text-align: center; margin-right: .4em; font-size: .9em;
+  }
+  .part { margin: 34px 0 14px; padding: 8px 18px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 1.15rem; font-weight: bold; }
+  h3 { color: var(--main); margin: 18px 0 6px; font-size: 1.08rem; }
+  .key { background: linear-gradient(transparent 55%, #ffe08a 55%); font-weight: bold; padding: 0 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f8; color: var(--main); }
+  .point { background: #eef7f1; border: 2px solid var(--sub); border-radius: 10px; padding: 10px 16px; margin: 12px 0; }
+  .point::before { content: "ポイント"; display: block; font-weight: bold; color: var(--sub); }
+  .tip { background: #fff8ec; border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 14px; margin: 12px 0; font-size: .93rem; }
+  .tip::before { content: "💡 豆知識 "; font-weight: bold; color: var(--accent); }
+  .teacher { background: #f1f1f1; border-radius: 8px; padding: 6px 12px; font-size: .85rem; color: #555; margin-top: 10px; }
+  .teacher::before { content: "先生メモ："; font-weight: bold; }
+  pre {
+    background: #1e1e1e; color: #e6e6e6; border-radius: 8px; padding: 10px 14px; overflow-x: auto; margin: 6px 0;
+    font-family: "Consolas", "Menlo", monospace; font-size: .85rem; line-height: 1.5;
+  }
+  pre .cmd { color: #7fd1ff; } pre .hl { color: #ffd479; } pre .cm { color: #8a8a8a; } pre .bad { color: #ff8a80; }
+  code { background: #eef1f5; border-radius: 4px; padding: 0 4px; font-family: "Consolas", monospace; font-size: .92em; }
+  button {
+    font-family: inherit; font-size: .95rem; border: 0; border-radius: 8px; padding: 6px 14px;
+    background: var(--main); color: #fff; cursor: pointer;
+  }
+  button:hover { opacity: .85; }
+  button:disabled { opacity: .35; cursor: default; }
+  button.ghost { background: #fff; color: var(--main); border: 2px solid var(--main); }
+  .ctrl { text-align: center; margin: 8px 0; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .fig { margin: 10px 0; text-align: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+
+  /* 登場人物 */
+  .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .cast div { border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: .9rem; background: #fafafa; }
+  .cast b { display: block; font-size: 1rem; }
+  .cast .ic { font-size: 1.5rem; float: right; }
+  .lv { display: inline-block; color: #fff; border-radius: 6px; padding: 0 6px; font-size: .75rem; font-weight: bold; margin-right: 4px; vertical-align: middle; }
+  .lv7 { background: var(--l7); } .lv4 { background: var(--l4); } .lv3 { background: var(--l3); } .lv2 { background: var(--l2); } .lv1 { background: var(--l1); }
+
+  /* シーケンス */
+  .seqwrap { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; align-items: start; }
+  .seqbox { border: 2px solid var(--line); border-radius: 12px; background: #fcfcfd; overflow-x: auto; }
+  .seqbox svg { display: block; min-width: 520px; }
+  .steppanel { background: #fafafa; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; position: sticky; top: 10px; }
+  .steppanel h4 { margin: 0 0 4px; font-size: 1.08rem; color: var(--main); }
+  .steppanel .desc { font-size: .92rem; margin: 0 0 8px; }
+  .chips { display: flex; flex-direction: column; gap: 3px; }
+  .chip { display: flex; border-radius: 6px; overflow: hidden; font-size: .82rem; opacity: .25; transition: opacity .3s; }
+  .chip.on { opacity: 1; }
+  .chip .n { color: #fff; width: 3.2em; text-align: center; font-weight: bold; flex: none; }
+  .chip .t { padding: 1px 8px; flex: 1; }
+  .stepdots { display: flex; gap: 4px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .stepdots span { width: 26px; height: 26px; border-radius: 50%; background: #dde3ea; font-size: .78rem; line-height: 26px; text-align: center; cursor: pointer; }
+  .stepdots span.on { background: var(--accent); color: #fff; font-weight: bold; }
+  .seq-msg { transition: opacity .3s; }
+
+  /* 層アニメ */
+  .stage { border: 2px solid var(--line); border-radius: 12px; background: #fcfcfd; padding: 6px; }
+  .lbox { transition: stroke-width .2s; }
+  .lbox.hit { stroke: var(--accent); stroke-width: 4; }
+  .caption { min-height: 3.4em; background: #fff8ec; border-radius: 10px; padding: 8px 14px; margin: 8px 0; font-size: .95rem; border-left: 5px solid var(--accent); }
+  .pkt { display: flex; justify-content: center; flex-wrap: wrap; margin: 6px 0; min-height: 46px; }
+  .pkt span { color: #fff; font-size: .8rem; font-weight: bold; padding: 6px 9px; display: flex; align-items: center; text-align: center; animation: pop .35s ease; }
+  .pkt span.chg { outline: 3px solid #ffd479; outline-offset: -3px; }
+  .pkt .sig { background: repeating-linear-gradient(90deg, #475569 0 8px, #64748b 8px 16px); }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* 切り分け */
+  .approach { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .approach div { border-radius: 12px; padding: 10px 12px; background: #f4f7fb; border: 2px solid var(--line); font-size: .9rem; }
+  .approach b { display: block; color: var(--main); }
+  .ladder { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .rung { border-radius: 12px; border: 2px solid; overflow: hidden; }
+  .rung > .hd { color: #fff; padding: 6px 14px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+  .rung > .hd .stp { background: rgba(255,255,255,.25); border-radius: 6px; padding: 0 8px; font-size: .85rem; }
+  .rung > .hd small { margin-left: auto; font-weight: normal; opacity: .9; }
+  .rung > .bd { padding: 8px 14px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 6px 16px; font-size: .9rem; background: #fff; }
+  .rung > .bd ul { margin: 0; padding-left: 1.2em; }
+  .rung > .bd h5 { margin: 0; font-size: .85rem; color: #555; }
+
+  /* 診断ナビ */
+  .navi { background: #f4f7fb; border: 2px solid var(--main); border-radius: 14px; padding: 14px 18px; }
+  .crumbs { font-size: .82rem; color: #555; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .crumbs span { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 0 10px; }
+  .crumbs span.y { border-color: var(--ok); color: var(--ok); }
+  .crumbs span.n { border-color: var(--ng); color: var(--ng); }
+  .qcard { background: #fff; border-radius: 12px; padding: 12px 16px; border: 2px solid var(--line); animation: pop .3s ease; }
+  .qcard .qq { font-weight: bold; font-size: 1.05rem; margin-bottom: 4px; }
+  .qcard .ans { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .qcard .ans button.y { background: var(--ok); } .qcard .ans button.n { background: var(--ng); }
+  .result { border-width: 3px; }
+  .result h4 { margin: 0 0 6px; font-size: 1.1rem; }
+
+  /* エラー表 */
+  .err td:first-child { font-family: Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+
+  /* クイズ */
+  .quiz .q { border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .quiz .q p { margin: 0 0 6px; font-weight: bold; }
+  .quiz .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quiz .opts button { background: #fff; color: var(--text); border: 2px solid var(--line); }
+  .quiz .opts button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .quiz .opts button.ng { background: var(--ng); color: #fff; border-color: var(--ng); }
+  .quiz .fb { font-size: .9rem; margin-top: 4px; min-height: 1.4em; }
+  .score { font-size: 1.3rem; text-align: center; font-weight: bold; color: var(--main); }
+
+  @media (max-width: 760px) {
+    .seqwrap, .approach { grid-template-columns: 1fr; }
+    .steppanel { position: static; }
+    .rung > .bd { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    section { box-shadow: none; border: 1px solid var(--line); page-break-inside: avoid; }
+    .teacher, button, .noprint, .ctrl, .stepdots { display: none !important; }
+    .seq-msg { opacity: 1 !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>Webページが届くまでとトラブルの切り分け <span class="en">From URL to Page &amp; Troubleshooting</span></h1>
+  <p>ブラウザでページを見るとき、OSI参照モデルの各層で何が起きているか ／ つながらないとき、どの層から調べるか<br>
+  <small>前回までの資料：<a href="02_osi_and_lan.html">OSI参照モデルとLAN間接続装置</a> ・ <a href="03_ip_address.html">IPアドレスをくわしく</a></small></p>
+</header>
+
+<div class="goal">
+  <h3>ゴール <span class="en">Today's goals</span></h3>
+  <ul>
+    <li>URLを入力してからページが表示されるまでの流れ（<b>ARP → DNS → TCP → TLS → HTTP</b>）を説明できる</li>
+    <li>データが <b>PC → スイッチ → ルーター → サーバー</b> と進むとき、各装置が <b>どの層まで</b> 見ているかわかる</li>
+    <li>ネットワークのトラブルを <b>OSIの下の層から順に</b> 切り分けて調べられる</li>
+  </ul>
+</div>
+
+<div class="part">第1部　Webページが届くまで</div>
+
+<!-- 1 登場人物 -->
+<section>
+  <h2><span class="num">1</span>登場する装置とプロトコル <span class="en">Who's who</span></h2>
+  <p>ブラウザで <code>https://www.example.com/</code> を開くとき、次の装置とプロトコルが出てきます。</p>
+  <div class="cast">
+    <div><span class="ic">💻</span><b>PC（ブラウザ）</b><span class="lv lv7">L7</span>〜<span class="lv lv1">L1</span> 全部の層を使う。データを作って送る側</div>
+    <div><span class="ic">📶</span><b>Wi-Fi AP ／ L2スイッチ</b><span class="lv lv2">L2</span> <b>MACアドレス</b>を見て、LANの中でデータを届ける</div>
+    <div><span class="ic">📦</span><b>ホームルーター</b><span class="lv lv3">L3</span> <b>IPアドレス</b>を見て、LANとインターネットをつなぐ（NATで住所を変換）</div>
+    <div><span class="ic">🌐</span><b>ISP・インターネットのルーター群</b><span class="lv lv3">L3</span> IPアドレスを見て、バケツリレーで届ける</div>
+    <div><span class="ic">📖</span><b>DNSサーバー</b><span class="lv lv7">L7</span> 「www.example.com」→「IPアドレス」を教える電話帳</div>
+    <div><span class="ic">🖥️</span><b>Webサーバー</b><span class="lv lv7">L7</span>〜<span class="lv lv1">L1</span> HTML・画像を返す側</div>
+  </div>
+  <table style="margin-top:14px">
+    <tr><th style="width:9em">プロトコル</th><th style="width:5em">層</th><th>ひとことで</th></tr>
+    <tr><td><b>HTTP / HTTPS</b></td><td><span class="lv lv7">L7</span></td><td>ページをください（GET）／どうぞ（200 OK）のやりとりのルール。HTTPSは暗号化したHTTP</td></tr>
+    <tr><td><b>TLS</b></td><td><span class="lv lv7">L6</span></td><td>通信を暗号化し、相手が本物か <b>証明書</b> で確かめる（HTTPSの「S」）</td></tr>
+    <tr><td><b>DNS</b></td><td><span class="lv lv7">L7</span></td><td>名前（ドメイン名）からIPアドレスを調べる</td></tr>
+    <tr><td><b>TCP / UDP</b></td><td><span class="lv lv4">L4</span></td><td><b>ポート番号</b>でアプリを区別。TCPは確実（Web）、UDPは速い（DNS）</td></tr>
+    <tr><td><b>IP</b></td><td><span class="lv lv3">L3</span></td><td><b>IPアドレス</b>で最終的な宛先まで届ける</td></tr>
+    <tr><td><b>ARP</b></td><td><span class="lv lv2">L2</span>/<span class="lv lv3">L3</span></td><td>IPアドレスから、次に渡す相手の <b>MACアドレス</b> を調べる</td></tr>
+    <tr><td><b>Ethernet / Wi-Fi</b></td><td><span class="lv lv2">L2</span>/<span class="lv lv1">L1</span></td><td>MACアドレスで、となりの機器まで届ける。ケーブル・電波で信号を送る</td></tr>
+  </table>
+  <div class="tip">PCのIPアドレス・デフォルトゲートウェイ・DNSサーバーのアドレスは、つないだときに <b>DHCP</b> で自動的にもらっています（<a href="03_ip_address.html">第3回</a>）。今日はもらった後から始めます。</div>
+</section>
+
+<!-- 2 シーケンス -->
+<section>
+  <h2><span class="num">2</span>URLを入力してから表示されるまで <span class="en">Sequence</span></h2>
+  <p>「次へ」を押して、1ステップずつ進めよう。右側に <b>そのとき使っている層とプロトコル</b> が光ります。</p>
+  <div class="seqwrap">
+    <div class="seqbox"><svg id="seq" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="steppanel">
+      <h4 id="stTitle"></h4>
+      <p class="desc" id="stDesc"></p>
+      <div class="chips" id="chips"></div>
+      <div class="ctrl">
+        <button class="ghost" id="seqPrev">◀ 前へ</button>
+        <button id="seqNext">次へ ▶</button>
+      </div>
+      <div class="stepdots" id="stepdots"></div>
+    </div>
+  </div>
+  <div class="point">
+    ページを1枚見るだけで、<b>ARP（だれに渡す？）→ DNS（住所は？）→ TCP（つなぐ）→ TLS（暗号化）→ HTTP（ください）</b> の順に、たくさんのやりとりが自動で行われています。
+    どこか1つでも失敗すると、ページは表示されません。これが後半の「切り分け」につながります。
+  </div>
+</section>
+
+<!-- 3 層アニメ -->
+<section>
+  <h2><span class="num">3</span>データは層をどう通る？ <span class="en">Through the layers</span></h2>
+  <p>
+    ⑥の「GET /（ページをください）」が、PCからWebサーバーまで届く様子です。
+    送る側は <b>上から下へ</b> ヘッダーを付け（カプセル化）、途中の装置は <b>自分の層まで</b> 上がって中身を確認し、受け取る側は <b>下から上へ</b> ヘッダーを外します。
+  </p>
+  <div class="stage fig"><svg id="stack" viewBox="0 0 850 300" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="caption" id="cap">▶「再生」または「1つ進む」を押してください。</div>
+  <div class="pkt" id="pkt"></div>
+  <div class="ctrl">
+    <button id="stPlay">▶ 再生</button>
+    <button class="ghost" id="stStep">1つ進む</button>
+    <button class="ghost" id="stReset">リセット</button>
+  </div>
+  <table>
+    <tr><th>場所</th><th>見る層</th><th>宛先MAC（L2）</th><th>送信元IP → 宛先IP（L3）</th></tr>
+    <tr><td>PC → ホームルーター</td><td>スイッチは<span class="lv lv2">L2</span>まで</td><td>ホームルーター</td><td>192.168.1.20 → 203.0.113.80</td></tr>
+    <tr><td>ホームルーター → ISP</td><td>ルーターは<span class="lv lv3">L3</span>まで</td><td><b>ISPのルーター</b>（付け替え）</td><td><b>198.51.100.7</b>（NATで変換）→ 203.0.113.80</td></tr>
+    <tr><td>インターネット → サーバー</td><td>ルーターは<span class="lv lv3">L3</span>まで</td><td><b>Webサーバー</b>（付け替え）</td><td>198.51.100.7 → 203.0.113.80</td></tr>
+  </table>
+  <div class="point">
+    <b>MACアドレスは「となりまで」</b>なので、ルーターを通るたびに付け替えられます。<br>
+    <b>IPアドレスは「最後まで」</b>変わりません（ただし、ホームルーターのNATで送信元だけがグローバルIPに変わります）。
+  </div>
+</section>
+
+<!-- 4 まとめ表 -->
+<section>
+  <h2><span class="num">4</span>まとめ：この通信を層ごとに見ると <span class="en">Summary</span></h2>
+  <table>
+    <tr><th style="width:9em">層</th><th>この例で使うもの</th><th>はたらく装置</th><th>ここが壊れると…</th></tr>
+    <tr><td><span class="lv lv7">L7</span>アプリケーション<br><small>（L5・L6をふくむ）</small></td><td>HTTP（GET / 200 OK）、TLS（暗号化・証明書）、DNS</td><td>ブラウザ、Webサーバー、DNSサーバー</td><td>404・500エラー、証明書エラー、名前が解決できない</td></tr>
+    <tr><td><span class="lv lv4">L4</span>トランスポート</td><td>TCP 443番（Web）、UDP 53番（DNS）</td><td>ファイアウォール</td><td>接続を拒否される、タイムアウト</td></tr>
+    <tr><td><span class="lv lv3">L3</span>ネットワーク</td><td>IPアドレス、ルーティング、NAT、ICMP（ping）</td><td>ホームルーター、ISPのルーター</td><td>IPがない、ゲートウェイや外に届かない</td></tr>
+    <tr><td><span class="lv lv2">L2</span>データリンク</td><td>MACアドレス、ARP、Ethernet / Wi-Fi</td><td>L2スイッチ、Wi-Fi AP</td><td>Wi-Fiにつながらない、LANの中で届かない</td></tr>
+    <tr><td><span class="lv lv1">L1</span>物理</td><td>LANケーブル、電波、光回線</td><td>ケーブル、NIC、ONU</td><td>リンクランプが消えている、電波が弱い</td></tr>
+  </table>
+</section>
+
+<div class="part">第2部　つながらない！ どこが悪い？ ― OSIで切り分ける</div>
+
+<!-- 5 考え方 -->
+<section>
+  <h2><span class="num">5</span>切り分けの考え方 <span class="en">How to isolate</span></h2>
+  <p>「ネットが見られない」と言われたら、いきなり設定をいじらずに、<b>どこまでは正常か</b> を1つずつ確かめて、原因の場所をせばめます。これを <span class="key">切り分け</span> といいます。</p>
+  <h3>▶ まず「範囲」を確かめる</h3>
+  <div class="approach">
+    <div><b>🙋 自分だけ？ みんな？</b>となりの人も見られない → ルーターや回線など共通部分。自分だけ → 自分のPC・ケーブル・Wi-Fi</div>
+    <div><b>🌐 このサイトだけ？ 全部？</b>このサイトだけ → 相手のサーバーやURL。全部 → 自分側のネットワーク</div>
+    <div><b>⏱️ いつから？ 何をした？</b>「設定を変えた」「ケーブルを動かした」など、直前の変化がヒントになる</div>
+  </div>
+  <h3>▶ 次に「下の層から順に」確かめる（ボトムアップ）</h3>
+  <p>
+    上の層は、下の層が正常でないと動きません。ケーブルが抜けていたら（L1）、DNS（L7）も当然失敗します。
+    だから <b>L1 → L2 → L3 → L4 → L7</b> の順に調べると、<b>最初にダメだった層</b> が原因の場所です。
+  </p>
+  <div class="tip">慣れてきたら、まず真ん中の <code>ping</code>（L3）を試し、成功したら上へ・失敗したら下へと進む方法（分割統治）もよく使われます。</div>
+</section>
+
+<!-- 6 層ごとのチェック -->
+<section>
+  <h2><span class="num">6</span>層ごとのチェックリスト <span class="en">Checklist by layer</span></h2>
+  <p><b>STEP1（L1）から順に</b>、OSIの下の層から確認します。<b>最初に失敗した層</b>が原因の場所です。コマンドは Windows のコマンドプロンプト／PowerShell の例です。</p>
+  <div class="ladder">
+    <div class="rung" style="border-color:var(--l1)">
+      <div class="hd" style="background:var(--l1)"><span class="stp">STEP1</span>L1 物理層 <small>つながっている？</small></div>
+      <div class="bd">
+        <div><h5>確認すること</h5><ul>
+          <li>LANケーブルが抜けていない？ リンクランプは点いている？</li>
+          <li>Wi-FiがOFF・機内モードになっていない？ 電波は強い？</li>
+          <li>ルーター・ONUの電源やランプは正常？</li></ul></div>
+        <div><h5>コマンド</h5>
+<pre><span class="cmd">C:\&gt; ipconfig</span>
+イーサネット アダプター:
+   <span class="bad">メディアの状態. . . : メディアは接続されていません</span>
+   <span class="cm">↑ ケーブルが抜けている／Wi-Fiが切れている</span></pre></div>
+      </div>
+    </div>
+    <div class="rung" style="border-color:var(--l2)">
+      <div class="hd" style="background:var(--l2)"><span class="stp">STEP2</span>L2 データリンク層 <small>LANの中で届く？</small></div>
+      <div class="bd">
+        <div><h5>確認すること</h5><ul>
+          <li>正しいWi-Fi（SSID）につながっている？ パスワードは合っている？</li>
+          <li>ゲートウェイ（ルーター）のMACアドレスがARPでわかる？</li></ul></div>
+        <div><h5>コマンド</h5>
+<pre><span class="cmd">C:\&gt; netsh wlan show interfaces</span>   <span class="cm">← つながっているSSID・電波の強さ</span>
+<span class="cmd">C:\&gt; arp -a</span>
+  <span class="hl">192.168.1.1   a0-b1-c2-d3-e4-f5   動的</span>  <span class="cm">← 見えればOK</span></pre></div>
+      </div>
+    </div>
+    <div class="rung" style="border-color:var(--l3)">
+      <div class="hd" style="background:var(--l3)"><span class="stp">STEP3</span>L3 ネットワーク層 <small>IPで届く？ どこまで届く？</small></div>
+      <div class="bd">
+        <div><h5>確認すること</h5><ul>
+          <li>IPアドレスをもらえている？（<code>169.254.x.x</code> は <b>DHCPでもらえなかった</b> 印）</li>
+          <li>ゲートウェイに <code>ping</code> が届く？ → LANの中はOK</li>
+          <li>インターネットのIP（例 <code>8.8.8.8</code>）に届く？ → 外までOK</li>
+          <li>届かないなら <code>tracert</code> で <b>どこで止まるか</b> 見る</li></ul></div>
+        <div><h5>コマンド</h5>
+<pre><span class="cmd">C:\&gt; ipconfig</span>      <span class="cm">← IPアドレス・ゲートウェイ</span>
+<span class="cmd">C:\&gt; ping 192.168.1.1</span>   <span class="cm">← ① ゲートウェイ</span>
+<span class="cmd">C:\&gt; ping 8.8.8.8</span>       <span class="cm">← ② インターネット</span>
+  <span class="hl">8.8.8.8 からの応答: バイト数 =32 時間 =12ms</span>
+  <span class="bad">要求がタイムアウトしました。</span> <span class="cm">← 届かない</span>
+<span class="cmd">C:\&gt; tracert 8.8.8.8</span>    <span class="cm">← 途中のルーターを表示</span></pre></div>
+      </div>
+    </div>
+    <div class="rung" style="border-color:var(--l4)">
+      <div class="hd" style="background:var(--l4)"><span class="stp">STEP4</span>L4 トランスポート層 <small>そのポートにつながる？</small></div>
+      <div class="bd">
+        <div><h5>確認すること</h5><ul>
+          <li>Webサーバーの <b>443番ポート</b> にTCPで接続できる？</li>
+          <li>ファイアウォールやプロキシでブロックされていない？</li></ul></div>
+        <div><h5>コマンド（PowerShell）</h5>
+<pre><span class="cmd">PS&gt; Test-NetConnection www.example.com -Port 443</span>
+  RemoteAddress    : 203.0.113.80
+  <span class="hl">TcpTestSucceeded : True</span>   <span class="cm">← False ならポートが閉じている</span></pre></div>
+      </div>
+    </div>
+    <div class="rung" style="border-color:var(--l7)">
+      <div class="hd" style="background:var(--l7)"><span class="stp">STEP5</span>L7 アプリケーション層 <small>名前は引ける？ アプリは正常？</small></div>
+      <div class="bd">
+        <div><h5>確認すること</h5><ul>
+          <li><b>DNS</b>：名前からIPアドレスが引ける？（IPならpingが通るのに、名前だと失敗 → DNS）</li>
+          <li><b>ブラウザ</b>：エラーメッセージは？ 別のブラウザ・シークレットウィンドウでは？</li>
+          <li><b>サーバー</b>：HTTPのステータスコード（404・500など）は？</li></ul></div>
+        <div><h5>コマンド</h5>
+<pre><span class="cmd">C:\&gt; nslookup www.example.com</span>
+  名前:    www.example.com
+  <span class="hl">Address: 203.0.113.80</span>   <span class="cm">← 返ってくればDNSはOK</span>
+<span class="cmd">C:\&gt; curl -I https://www.example.com</span>
+  <span class="hl">HTTP/1.1 200 OK</span>          <span class="cm">← サーバーの返事</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <div class="tip">サーバーによっては、セキュリティのために <b>ping（ICMP）に返事をしない</b> 設定になっています。ping が失敗しても「サーバーが止まっている」とは限りません。その場合は L4 の <code>Test-NetConnection</code> で確かめます。</div>
+
+  <h3>▶ ブラウザのエラーメッセージから層を推測する</h3>
+  <table class="err">
+    <tr><th>表示されるメッセージ（Chrome / Edge の例）</th><th>層</th><th>意味</th></tr>
+    <tr><td>ERR_INTERNET_DISCONNECTED</td><td><span class="lv lv1">L1</span>〜<span class="lv lv3">L3</span></td><td>そもそもネットワークにつながっていない</td></tr>
+    <tr><td>DNS_PROBE_FINISHED_NXDOMAIN</td><td><span class="lv lv7">L7</span></td><td>DNSで名前が見つからない（URLの打ちまちがい・DNSの不調）</td></tr>
+    <tr><td>ERR_CONNECTION_TIMED_OUT</td><td><span class="lv lv3">L3</span>/<span class="lv lv4">L4</span></td><td>返事がない（途中で届かない・ファイアウォールで捨てられた）</td></tr>
+    <tr><td>ERR_CONNECTION_REFUSED</td><td><span class="lv lv4">L4</span></td><td>相手には届いたが、そのポートで待っているアプリがない（拒否された）</td></tr>
+    <tr><td>NET::ERR_CERT_DATE_INVALID など</td><td><span class="lv lv7">L6</span></td><td>TLSの証明書の問題（期限切れ・PCの時計がずれている）</td></tr>
+    <tr><td>404 Not Found</td><td><span class="lv lv7">L7</span></td><td>サーバーには届いた。そのページがない（URLまちがい）</td></tr>
+    <tr><td>500 / 503</td><td><span class="lv lv7">L7</span></td><td>サーバー側のエラー・混雑。自分のネットワークは正常</td></tr>
+  </table>
+  <div class="point">404 や 500 が表示されるということは、<b>L1〜L4 は全部正常</b>で、サーバーまで届いて返事が来ているということです。エラーの種類で「どこまでは届いているか」がわかります。</div>
+</section>
+
+<!-- 7 診断ナビ -->
+<section>
+  <h2><span class="num">7</span>診断ナビ：質問に答えて原因をしぼろう <span class="en">Troubleshooting navigator</span></h2>
+  <p>「Webページが見られない」という状況を想定して、質問に はい／いいえ で答えてください。</p>
+  <div class="navi">
+    <div class="crumbs" id="crumbs"></div>
+    <div id="navi"></div>
+    <div class="ctrl"><button class="ghost" id="naviReset">最初から</button></div>
+  </div>
+</section>
+
+<!-- 8 クイズ -->
+<section class="quiz">
+  <h2><span class="num">8</span>チャレンジ：どの層の問題？ <span class="en">Case quiz</span></h2>
+  <p>症状とコマンドの結果から、原因がある層を答えよう。</p>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+  <div class="ctrl"><button class="ghost" onclick="buildQuiz()">もう一度</button></div>
+  <div class="teacher">実習では、わざとLANケーブルを抜く・Wi-FiをOFFにする・DNSサーバーを存在しないアドレスに変える（例：<code>192.0.2.1</code>）などして、ペアで原因を当て合うと効果的です。終わったら設定を元に戻すこと。</div>
+</section>
+
+</div>
+
+<script>
+const LCOL = { 7: "var(--l7)", 4: "var(--l4)", 3: "var(--l3)", 2: "var(--l2)", 1: "var(--l1)" };
+const LBG  = { 7: "var(--l7b)", 4: "var(--l4b)", 3: "var(--l3b)", 2: "var(--l2b)", 1: "var(--l1b)" };
+const LNAME = { 7: "アプリケーション", 4: "トランスポート", 3: "ネットワーク", 2: "データリンク", 1: "物理" };
+
+/* ================= 2. シーケンス図 ================= */
+const ACT = { pc: [70, "💻 PC（ブラウザ）", "192.168.1.20"], rt: [230, "📦 ホームルーター", "192.168.1.1"],
+              dns: [400, "📖 DNSサーバー", "198.51.100.53"], web: [570, "🖥️ Webサーバー", "203.0.113.80"] };
+const STEPS = [
+  { t: "① URLを入力", d: "ブラウザがURLを読み取ります。<code>https</code> なので <b>ポート443</b>、相手の名前は <b>www.example.com</b>。でもIPアドレスがまだわかりません。",
+    L: { 7: "ブラウザがURLを解析" }, main: 7,
+    m: [["note", "pc", "URLを解析：https → 443番 / www.example.com"]] },
+  { t: "② ARP：ルーターのMACアドレスを調べる", d: "インターネットへ出るには、まず <b>デフォルトゲートウェイ（ホームルーター）</b> に渡します。そのために、ARPで「192.168.1.1 さんのMACアドレスは？」と <b>LAN内の全員に</b> 聞きます。",
+    L: { 3: "ARP（IPアドレス→MACアドレス）", 2: "ブロードキャスト（全員あて）", 1: "電波・ケーブル" }, main: 2,
+    m: [["pc", "rt", "ARP要求：192.168.1.1 のMACは？（全員あて）"], ["rt", "pc", "ARP応答：a0-b1-c2-d3-e4-f5 です"]] },
+  { t: "③ DNS：名前からIPアドレスを調べる", d: "DNSサーバーに「www.example.com のIPアドレスは？」と聞きます。小さな問い合わせなので、速い <b>UDPの53番</b> を使います。",
+    L: { 7: "DNS", 4: "UDP 53番", 3: "IP（宛先：DNSサーバー）", 2: "Ethernet / Wi-Fi", 1: "電波・ケーブル" }, main: 7,
+    m: [["pc", "dns", "DNS問い合わせ：www.example.com のIPは？（UDP 53）"], ["dns", "pc", "DNS応答：203.0.113.80 です"]] },
+  { t: "④ TCP：3ウェイハンドシェイクで接続", d: "Webサーバーの <b>443番ポート</b> とTCPで接続します。SYN →  SYN+ACK → ACK の3回のやりとりで、おたがいの準備ができたことを確認します。",
+    L: { 4: "TCP 443番（SYN / ACK）", 3: "IP（宛先：203.0.113.80）", 2: "Ethernet / Wi-Fi", 1: "電波・ケーブル" }, main: 4,
+    m: [["pc", "web", "SYN「つないでいい？」"], ["web", "pc", "SYN+ACK「いいよ。こちらもいい？」"], ["pc", "web", "ACK「OK」"]] },
+  { t: "⑤ TLS：暗号化の準備", d: "サーバーが <b>証明書</b> を送り、ブラウザは「本物の www.example.com か」を確かめます。そのあと暗号化のカギを決めて、ここから先の通信はすべて暗号化されます（🔒マーク）。",
+    L: { 7: "TLS（L6：暗号化・証明書）", 4: "TCP 443番", 3: "IP", 2: "Ethernet / Wi-Fi", 1: "電波・ケーブル" }, main: 7,
+    m: [["pc", "web", "ClientHello（使える暗号の一覧）"], ["web", "pc", "ServerHello ＋ サーバー証明書"], ["pc", "web", "カギを交換 → 暗号化スタート 🔒"]] },
+  { t: "⑥ HTTP：ページをください", d: "暗号化された通信の中で、HTTPの <b>GET</b> でページを要求します。サーバーは <b>200 OK</b>（成功）とHTMLを返します。",
+    L: { 7: "HTTP（GET / 200 OK）", 4: "TCP 443番", 3: "IP", 2: "Ethernet / Wi-Fi", 1: "電波・ケーブル" }, main: 7,
+    m: [["pc", "web", "GET /index.html"], ["web", "pc", "200 OK ＋ HTML"]] },
+  { t: "⑦ 画像・CSSを取得して表示", d: "HTMLの中に書かれた画像・CSS・JavaScriptを、同じ接続でさらに取りにいきます。全部そろったら、ブラウザが画面を描画して完成です。",
+    L: { 7: "HTTP（追加のGET）・描画", 4: "TCP 443番", 3: "IP", 2: "Ethernet / Wi-Fi", 1: "電波・ケーブル" }, main: 7,
+    m: [["pc", "web", "GET style.css / logo.png …"], ["web", "pc", "200 OK ＋ CSS・画像"], ["note", "pc", "画面を描画して完成 🎉"]] },
+];
+let seqI = 0;
+(function buildSeq() {
+  const svg = document.getElementById("seq");
+  const rowH = 34, top = 78;
+  let rows = 0; STEPS.forEach(s => rows += s.m.length);
+  const H = top + rows * rowH + 20, W = 650;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", "100%");
+  let h = `<defs>${[7, 4, 2].map(l => `<marker id="ah${l}" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${LCOL[l]}"/></marker>`).join("")}</defs>`;
+  Object.values(ACT).forEach(a => {
+    h += `<rect x="${a[0] - 66}" y="8" width="132" height="46" rx="8" fill="#1f4e79"/>
+          <text x="${a[0]}" y="28" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">${a[1]}</text>
+          <text x="${a[0]}" y="46" text-anchor="middle" fill="#cfe0f0" font-size="11">${a[2]}</text>
+          <line x1="${a[0]}" y1="54" x2="${a[0]}" y2="${H - 6}" stroke="#aab" stroke-dasharray="4"/>`;
+  });
+  let y = top;
+  STEPS.forEach((s, si) => {
+    const col = LCOL[s.main];
+    h += `<g class="seq-msg" data-s="${si}">`;
+    h += `<text x="6" y="${y + 4}" font-size="12" font-weight="bold" fill="${col}">${s.t.charAt(0)}</text>`;
+    s.m.forEach(m => {
+      if (m[0] === "note") {
+        const x = ACT[m[1]][0];
+        h += `<rect x="${x + 8}" y="${y - 13}" width="${m[2].length * 12 + 16}" height="24" rx="5" fill="#fff8ec" stroke="${col}"/>
+              <text x="${x + 16}" y="${y + 4}" font-size="12">${m[2]}</text>`;
+      } else {
+        const x1 = ACT[m[0]][0], x2 = ACT[m[1]][0], dir = x2 > x1 ? 1 : -1;
+        h += `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 4}" y2="${y}" stroke="${col}" stroke-width="2.5" marker-end="url(#ah${s.main})"/>`;
+        if (Math.min(x1, x2) < ACT.rt[0] && Math.max(x1, x2) > ACT.rt[0] && m[0] !== "rt" && m[1] !== "rt")
+          h += `<circle cx="${ACT.rt[0]}" cy="${y}" r="4" fill="#fff" stroke="${col}" stroke-width="2"/>`;
+        const lx = m[1] === "pc" || m[0] === "pc" ? (x1 + x2) / 2 : x1;
+        h += `<text x="${lx}" y="${y - 6}" text-anchor="middle" font-size="13" fill="#222">${m[2]}</text>`;
+      }
+      y += rowH;
+    });
+    h += `</g>`;
+  });
+  h += `<text x="${ACT.rt[0] + 8}" y="${H - 8}" font-size="11" fill="#777">○ = ルーターを通過</text>`;
+  svg.innerHTML = h;
+  document.getElementById("stepdots").innerHTML = STEPS.map((s, i) => `<span data-i="${i}">${s.t.charAt(0)}</span>`).join("");
+  document.querySelectorAll("#stepdots span").forEach(d => d.onclick = () => { seqI = +d.dataset.i; showSeq(); });
+  document.getElementById("seqNext").onclick = () => { if (seqI < STEPS.length - 1) { seqI++; showSeq(); } };
+  document.getElementById("seqPrev").onclick = () => { if (seqI > 0) { seqI--; showSeq(); } };
+  showSeq();
+})();
+function showSeq() {
+  const s = STEPS[seqI];
+  document.querySelectorAll(".seq-msg").forEach(g => {
+    const k = +g.dataset.s;
+    g.style.opacity = k === seqI ? 1 : k < seqI ? .45 : .08;
+  });
+  document.getElementById("stTitle").textContent = s.t;
+  document.getElementById("stDesc").innerHTML = s.d;
+  document.getElementById("chips").innerHTML = [7, 4, 3, 2, 1].map(l =>
+    `<div class="chip ${s.L[l] ? "on" : ""}" style="background:${LBG[l]}"><span class="n" style="background:${LCOL[l]}">L${l}</span><span class="t">${s.L[l] || LNAME[l]}</span></div>`).join("");
+  document.querySelectorAll("#stepdots span").forEach((d, i) => d.classList.toggle("on", i === seqI));
+  document.getElementById("seqPrev").disabled = seqI === 0;
+  document.getElementById("seqNext").disabled = seqI === STEPS.length - 1;
+}
+
+/* ================= 3. 層を通るアニメーション ================= */
+const ROWS = [7, 4, 3, 2, 1];
+const rowY = l => 52 + ROWS.indexOf(l) * 42;      // 箱の上端
+const rowC = l => rowY(l) + 18;                     // 箱の中心
+const COLS = {
+  pc:  { x: 15,  w: 140, top: 7, name: "💻 PC", txt: { 7: "HTTP / TLS", 4: "TCP", 3: "IP", 2: "Ethernet・Wi-Fi", 1: "電波・電気" } },
+  sw:  { x: 195, w: 110, top: 2, name: "📶 AP / L2スイッチ", txt: { 2: "MACを見る", 1: "信号" } },
+  rt:  { x: 345, w: 120, top: 3, name: "📦 ホームルーター", txt: { 3: "IPを見る・NAT", 2: "MAC付け替え", 1: "信号" } },
+  net: { x: 505, w: 120, top: 3, name: "🌐 ISP・ネットのルーター", txt: { 3: "IPで道を選ぶ", 2: "MAC付け替え", 1: "信号" } },
+  sv:  { x: 695, w: 140, top: 7, name: "🖥️ Webサーバー", txt: { 7: "HTTP / TLS", 4: "TCP", 3: "IP", 2: "Ethernet", 1: "電気・光" } },
+};
+const cx = c => COLS[c].x + COLS[c].w / 2;
+(function buildStack() {
+  let h = "";
+  const order = ["pc", "sw", "rt", "net", "sv"];
+  // ケーブル
+  for (let i = 0; i < order.length - 1; i++) {
+    const a = COLS[order[i]], b = COLS[order[i + 1]];
+    h += `<line x1="${a.x + a.w}" y1="${rowC(1)}" x2="${b.x}" y2="${rowC(1)}" stroke="#666" stroke-width="4"/>`;
+  }
+  h += `<text x="${(COLS.rt.x + COLS.rt.w + COLS.net.x) / 2}" y="${rowC(1) + 32}" text-anchor="middle" font-size="11" fill="#666">光回線（ONU）</text>`;
+  h += `<text x="${(COLS.pc.x + COLS.pc.w + COLS.sw.x) / 2}" y="${rowC(1) + 32}" text-anchor="middle" font-size="11" fill="#666">Wi-Fi</text>`;
+  order.forEach(k => {
+    const c = COLS[k];
+    h += `<text x="${cx(k)}" y="${rowY(c.top) - 10}" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f4e79">${c.name}</text>`;
+    ROWS.filter(l => l <= c.top).forEach(l => {
+      h += `<rect class="lbox" id="b-${k}-${l}" x="${c.x}" y="${rowY(l)}" width="${c.w}" height="36" rx="6" fill="${LBG[l]}" stroke="${LCOL[l]}" stroke-width="1.5"/>
+            <text x="${c.x + 6}" y="${rowY(l) + 23}" font-size="11" font-weight="bold" fill="${LCOL[l]}">L${l}</text>
+            <text x="${cx(k) + 8}" y="${rowY(l) + 23}" text-anchor="middle" font-size="11.5">${c.txt[l]}</text>`;
+    });
+  });
+  h += `<circle id="dot" cx="${cx("pc")}" cy="${rowC(7)}" r="9" fill="#e67e22" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  document.getElementById("stack").innerHTML = h;
+})();
+// パケットの部品
+const P = {
+  data: ["HTTP GET /<br>（TLSで暗号化）", 7], tcp: ["TCP<br>52341→443", 4],
+  ip1: ["IP<br>192.168.1.20→203.0.113.80", 3], ip2: ["IP<br>198.51.100.7→203.0.113.80", 3],
+  e1: ["Eth 宛先MAC<br>ホームルーター", 2], e2: ["Eth 宛先MAC<br>ISPのルーター", 2], e3: ["Eth 宛先MAC<br>Webサーバー", 2], fcs: ["FCS", 2],
+};
+// [列, 層, 説明, パケット部品, 変更した部品, 信号か]
+const WP = [
+  ["pc", 7, "<b>PC L7</b>：ブラウザが「GET /（ページをください）」を作り、TLSで暗号化します。", ["data"]],
+  ["pc", 4, "<b>PC L4</b>：<b>TCPヘッダー</b>を付けます。宛先ポートは <b>443</b>（HTTPS）、送信元ポートはOSが選んだ 52341。→ セグメント", ["tcp", "data"], "tcp"],
+  ["pc", 3, "<b>PC L3</b>：<b>IPヘッダー</b>を付けます。宛先はDNSで調べた <b>203.0.113.80</b>。→ パケット", ["ip1", "tcp", "data"], "ip1"],
+  ["pc", 2, "<b>PC L2</b>：<b>Ethernetヘッダー</b>を付けます。宛先MACは、ARPで調べた <b>ホームルーター</b> のMAC（サーバーのMACではない！）。→ フレーム", ["e1", "ip1", "tcp", "data", "fcs"], "e1"],
+  ["pc", 1, "<b>PC L1</b>：0と1の <b>電波</b> に変えて送ります。", ["e1", "ip1", "tcp", "data", "fcs"], null, true],
+  ["sw", 1, "<b>AP / L2スイッチ L1</b>：信号を受け取ります。", ["e1", "ip1", "tcp", "data", "fcs"], null, true],
+  ["sw", 2, "<b>AP / L2スイッチ L2</b>：<b>宛先MACだけ</b>を見て、ルーターがつながるポートへ送ります。IPアドレスより上は見ません。", ["e1", "ip1", "tcp", "data", "fcs"], "e1"],
+  ["sw", 1, "<b>AP / L2スイッチ L1</b>：ケーブルへ送り出します。", ["e1", "ip1", "tcp", "data", "fcs"], null, true],
+  ["rt", 1, "<b>ホームルーター L1</b>：信号を受け取ります。", ["e1", "ip1", "tcp", "data", "fcs"], null, true],
+  ["rt", 2, "<b>ホームルーター L2</b>：宛先MACが自分なので受け取り、<b>Ethernetヘッダーを外します</b>。", ["ip1", "tcp", "data"]],
+  ["rt", 3, "<b>ホームルーター L3</b>：<b>宛先IP</b>を見て「インターネット側へ」と決めます。さらに <b>NAT</b> で送信元IPを 192.168.1.20 → <b>198.51.100.7</b>（グローバルIP）に書き換えます。", ["ip2", "tcp", "data"], "ip2"],
+  ["rt", 2, "<b>ホームルーター L2</b>：<b>新しいEthernetヘッダー</b>（宛先MAC＝ISPのルーター）を付けます。MACは付け替え！", ["e2", "ip2", "tcp", "data", "fcs"], "e2"],
+  ["rt", 1, "<b>ホームルーター L1</b>：光回線へ送り出します。", ["e2", "ip2", "tcp", "data", "fcs"], null, true],
+  ["net", 1, "<b>インターネット</b>：信号を受け取ります。", ["e2", "ip2", "tcp", "data", "fcs"], null, true],
+  ["net", 2, "<b>インターネット L2</b>：Ethernetヘッダーを外します。", ["ip2", "tcp", "data"]],
+  ["net", 3, "<b>インターネット L3</b>：ルーターを何台も経由します。どのルーターも <b>宛先IPを見て次のルーターを選ぶ</b> だけ。IPアドレスは変わりません。", ["ip2", "tcp", "data"], "ip2"],
+  ["net", 2, "<b>インターネット L2</b>：最後のルーターが、宛先MAC＝<b>Webサーバー</b> のEthernetヘッダーを付けます。", ["e3", "ip2", "tcp", "data", "fcs"], "e3"],
+  ["net", 1, "<b>インターネット L1</b>：サーバーへ送り出します。", ["e3", "ip2", "tcp", "data", "fcs"], null, true],
+  ["sv", 1, "<b>Webサーバー L1</b>：信号を受け取ります。", ["e3", "ip2", "tcp", "data", "fcs"], null, true],
+  ["sv", 2, "<b>Webサーバー L2</b>：宛先MACが自分 → Ethernetヘッダーを外します。", ["ip2", "tcp", "data"]],
+  ["sv", 3, "<b>Webサーバー L3</b>：宛先IPが自分 → IPヘッダーを外します。", ["tcp", "data"]],
+  ["sv", 4, "<b>Webサーバー L4</b>：<b>ポート443</b> を見て、Webサーバーのソフトに渡します。TCPヘッダーを外します。", ["data"]],
+  ["sv", 7, "<b>Webサーバー L7</b>：暗号を解いて「GET /」を受け取りました！ 返事（200 OK＋HTML）は、<b>この逆の道順</b> でPCへ戻ります。🎉", ["data"]],
+];
+let wpI = -1, playing = false, busy = false, dotPos = null;
+function drawPkt(w) {
+  const el = document.getElementById("pkt");
+  if (w[5]) { el.innerHTML = `<span class="sig">0110100101110010110 … 電波・電気・光の信号として流れている</span>`; return; }
+  el.innerHTML = w[3].map(k => `<span class="${k === w[4] ? "chg" : ""}" style="background:${LCOL[P[k][1]]}">${P[k][0]}</span>`).join("");
+}
+function moveDot(x, y, done) {
+  const dot = document.getElementById("dot");
+  dot.style.display = "";
+  if (!dotPos) { dotPos = [x, y]; dot.setAttribute("cx", x); dot.setAttribute("cy", y); done(); return; }
+  const [x0, y0] = dotPos, dist = Math.hypot(x - x0, y - y0), dur = Math.max(250, dist * 3.2);
+  const t0 = performance.now();
+  (function f(t) {
+    const r = Math.min(1, (t - t0) / dur);
+    dot.setAttribute("cx", x0 + (x - x0) * r); dot.setAttribute("cy", y0 + (y - y0) * r);
+    if (r < 1) requestAnimationFrame(f); else { dotPos = [x, y]; done(); }
+  })(t0);
+}
+function stepStack(after) {
+  if (busy) return;
+  if (wpI >= WP.length - 1) { playing = false; updPlay(); return; }
+  busy = true; wpI++;
+  const w = WP[wpI];
+  document.querySelectorAll(".lbox.hit").forEach(b => b.classList.remove("hit"));
+  moveDot(cx(w[0]), rowC(w[1]), () => {
+    document.getElementById("b-" + w[0] + "-" + w[1]).classList.add("hit");
+    document.getElementById("cap").innerHTML = `<b>(${wpI + 1}/${WP.length})</b> ` + w[2];
+    drawPkt(w);
+    busy = false;
+    if (after) after();
+  });
+}
+function loop() {
+  if (!playing) return;
+  stepStack(() => { if (playing) setTimeout(loop, wpI >= WP.length - 1 ? 0 : 1300); });
+  if (wpI >= WP.length - 1 && !busy) { playing = false; updPlay(); }
+}
+function updPlay() { document.getElementById("stPlay").textContent = playing ? "⏸ 一時停止" : "▶ 再生"; }
+document.getElementById("stPlay").onclick = () => {
+  if (wpI >= WP.length - 1) resetStack();
+  playing = !playing; updPlay(); if (playing) loop();
+};
+document.getElementById("stStep").onclick = () => { playing = false; updPlay(); if (wpI >= WP.length - 1) resetStack(); stepStack(); };
+document.getElementById("stReset").onclick = () => { playing = false; updPlay(); resetStack(); };
+function resetStack() {
+  wpI = -1; dotPos = null; busy = false;
+  document.getElementById("dot").style.display = "none";
+  document.querySelectorAll(".lbox.hit").forEach(b => b.classList.remove("hit"));
+  document.getElementById("cap").innerHTML = "▶「再生」または「1つ進む」を押してください。";
+  document.getElementById("pkt").innerHTML = "";
+}
+
+/* ================= 7. 診断ナビ ================= */
+const NAVI = {
+  start: { q: "ほかのWebサイトも見られない？", h: "Yahoo! や Google など、いつも見ているサイトをいくつか開いてみよう。", y: "ip", n: "one" },
+  one:   { q: "ブラウザに 404・500・503 などの数字や、証明書のエラーが表示される？", y: "R_srv", n: "R_one" },
+  ip:    { q: "ipconfig を実行すると、IPv4アドレスが表示される？", h: "「メディアは接続されていません」と出たら いいえ。", y: "apipa", n: "R_l1" },
+  apipa: { q: "そのIPアドレスは 169.254.x.x で始まっている？", y: "R_dhcp", n: "gw" },
+  gw:    { q: "ping デフォルトゲートウェイ（例 192.168.1.1）は応答がある？", y: "inet", n: "R_lan" },
+  inet:  { q: "ping 8.8.8.8 は応答がある？", h: "インターネット上のIPアドレスに、名前を使わずに届くかを見ます。", y: "dns", n: "R_wan" },
+  dns:   { q: "nslookup www.example.com で IPアドレスが返ってくる？", y: "port", n: "R_dns" },
+  port:  { q: "PowerShell の Test-NetConnection www.example.com -Port 443 は True？", y: "R_l7", n: "R_l4" },
+  R_l1:  { r: 1, title: "L1・L2：物理的につながっていない", body: "LANケーブルの抜け・断線、Wi-Fi OFF・機内モード、NICの無効化を確認。ケーブルを差し直す・別のポートに差す・Wi-Fiにつなぎ直す。" },
+  R_dhcp:{ r: 3, title: "L3：DHCPでIPアドレスをもらえていない", body: "169.254.x.x は「DHCPサーバーから返事がなかったので自分で付けた仮の番号」。ルーター（DHCPサーバー）が動いているか、Wi-Fiのパスワード・SSIDが正しいか確認。<code>ipconfig /renew</code> で取り直す。" },
+  R_lan: { r: 2, title: "L1〜L3：LANの中で届かない", body: "自分のPC〜ホームルーターの間に問題。Wi-Fiの電波・接続先SSID、スイッチ、ルーター本体を確認。<code>arp -a</code> にゲートウェイのMACが出ないならL2の可能性大。ルーターの再起動も試す。" },
+  R_wan: { r: 3, title: "L3：ルーターより外（インターネット）に出られない", body: "LANの中は正常。ホームルーター〜ISPの間（ONU・光回線・プロバイダの障害・ルーターの設定）を疑う。<code>tracert 8.8.8.8</code> でどこまで届くか見る。まわりの人も同じならISPの障害情報を確認。" },
+  R_dns: { r: 7, title: "L7：DNS（名前解決）の問題", body: "IPアドレスなら届くのに、名前が引けない。DNSサーバーの設定（<code>ipconfig /all</code> の「DNSサーバー」）を確認。URLの打ちまちがいも確認。一時的に 8.8.8.8 などに変えて試す方法もある。" },
+  R_l4:  { r: 4, title: "L4：ポート443につながらない", body: "名前もIPも正常なのに、ポートで止められている。ファイアウォール・セキュリティソフト・学校や会社のプロキシ設定を確認。相手サーバーが止まっている可能性もある。" },
+  R_l7:  { r: 7, title: "L7：ブラウザ（アプリ）の問題", body: "ネットワークはL1〜L4まで正常。ブラウザのキャッシュ削除、拡張機能をOFF、シークレットウィンドウ・別のブラウザで試す。プロキシ設定、PCの時計のずれ（証明書エラーの原因）も確認。" },
+  R_srv: { r: 7, title: "L7：相手のサーバー側（またはURL）の問題", body: "エラー画面が出る＝<b>サーバーまで届いて返事が来ている</b>。自分のネットワークは正常。404ならURLを確認、500・503ならサーバーの障害なので時間をおく。証明書エラーならPCの時計も確認。" },
+  R_one: { r: 7, title: "L7：そのサイトだけの問題", body: "ほかのサイトは見られるので、自分のネットワークは正常。URLのまちがい、サイトの障害、フィルタリングでブロックされている可能性。スマホ（モバイル回線）など別の経路から見て、見られるか比べる。" },
+};
+let naviPath = [];
+function renderNavi(id) {
+  const n = NAVI[id], box = document.getElementById("navi");
+  document.getElementById("crumbs").innerHTML = naviPath.length
+    ? naviPath.map(p => `<span class="${p[1] ? "y" : "n"}">${NAVI[p[0]].q.replace(/[？?]$/, "")} → ${p[1] ? "はい" : "いいえ"}</span>`).join("")
+    : `<span>スタート</span>`;
+  if (n.r) {
+    box.innerHTML = `<div class="qcard result" style="border-color:${LCOL[n.r]};background:${LBG[n.r]}">
+      <h4 style="color:${LCOL[n.r]}"><span class="lv lv${n.r}">L${n.r}</span> ${n.title}</h4><div>${n.body}</div></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="qcard"><div class="qq">Q${naviPath.length + 1}. ${n.q}</div>${n.h ? `<small style="color:#666">${n.h}</small>` : ""}
+    <div class="ans"><button class="y">はい</button><button class="n">いいえ</button></div></div>`;
+  box.querySelector(".y").onclick = () => { naviPath.push([id, true]); renderNavi(n.y); };
+  box.querySelector(".n").onclick = () => { naviPath.push([id, false]); renderNavi(n.n); };
+}
+document.getElementById("naviReset").onclick = () => { naviPath = []; renderNavi("start"); };
+renderNavi("start");
+
+/* ================= 8. クイズ ================= */
+const OPTS = ["L1 物理層", "L2 データリンク層", "L3 ネットワーク層", "L4 トランスポート層", "L7 アプリケーション層"];
+const QUIZ = [
+  ["<code>ipconfig</code> を実行したら「メディアは接続されていません」と表示された。", 0, "ケーブルが抜けている・Wi-Fiが切れているなど、物理的なつながりの問題（L1）。"],
+  ["IPアドレスが <code>169.254.12.34</code> になっていて、どこにも ping が届かない。", 2, "DHCPでIPアドレスをもらえていない。IPアドレスの問題なのでL3（DHCP自体はL7のプロトコルだが、症状はIPアドレスが使えないこと）。"],
+  ["<code>ping 8.8.8.8</code> は成功するが、<code>ping www.google.com</code> は「ホストが見つかりませんでした」になる。", 4, "IPでは届くのに名前が使えない → DNS（L7）の問題。"],
+  ["<code>nslookup</code> も ping も成功するのに、ブラウザで ERR_CONNECTION_REFUSED と表示される。", 3, "相手には届いているが、ポートで接続を拒否されている → L4。"],
+  ["ページを開くと「404 Not Found」と表示された。", 4, "サーバーから返事が来ているので L1〜L4 は正常。そのページがない（L7）。"],
+  ["Wi-Fiのアイコンは出ているが、まちがえて隣の部屋の別のSSIDにつながっていて、ゲートウェイのMACが arp -a に出てこない。", 1, "接続先のLAN（Wi-Fi）がちがう・LANの中で相手が見つからない → L2。"],
+];
+let answered = 0, correct = 0;
+function buildQuiz() {
+  answered = 0; correct = 0;
+  document.getElementById("score").textContent = "";
+  document.getElementById("quiz").innerHTML = QUIZ.map((q, i) =>
+    `<div class="q"><p>Q${i + 1}. ${q[0]}</p><div class="opts">${OPTS.map((o, j) => `<button data-q="${i}" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" id="fb${i}"></div></div>`).join("");
+  document.querySelectorAll("#quiz .opts button").forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.j, q = QUIZ[i], box = b.parentElement;
+    if (box.dataset.done) return;
+    box.dataset.done = 1;
+    box.querySelectorAll("button")[q[1]].classList.add("ok");
+    if (j !== q[1]) b.classList.add("ng"); else correct++;
+    document.getElementById("fb" + i).innerHTML = (j === q[1] ? "⭕ 正解！ " : "❌ ざんねん。 ") + q[2];
+    if (++answered === QUIZ.length)
+      document.getElementById("score").textContent = `${correct} / ${QUIZ.length} 問 正解！` + (correct === QUIZ.length ? " 🎉 パーフェクト！" : "");
+  });
+}
+buildQuiz();
+</script>
+</body>
+</html>

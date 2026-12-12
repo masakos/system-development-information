@@ -26,3 +26,4 @@
 - [ネットワークのしくみ](network/01_network_basics.html)
 - [OSI参照モデルとLAN間接続装置](network/02_osi_and_lan.html)
 - [IPアドレスをくわしく](network/03_ip_address.html)
+- [Webページが届くまでとトラブルの切り分け](network/04_web_access_troubleshooting.html)

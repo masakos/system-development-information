@@ -119,4 +119,5 @@ nav:
       - 第1回 ネットワークのしくみ: network/01_network_basics.html
       - 第2回 OSI参照モデルとLAN間接続装置: network/02_osi_and_lan.html
       - 第3回 IPアドレスをくわしく: network/03_ip_address.html
+      - 第4回 Webページが届くまでとトラブルの切り分け: network/04_web_access_troubleshooting.html
       - ワークシート 通信にかかる時間: network/worksheet_transfer_time.html
